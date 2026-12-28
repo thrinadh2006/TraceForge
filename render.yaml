@@ -1,0 +1,111 @@
+services:
+
+  # MySQL Database
+  - type: pserv
+    name: traceforge-mysql
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./mysql/Dockerfile
+    dockerContext: .
+    disk:
+      name: traceforge-mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_DATABASE
+        value: traceforge_db
+      - key: MYSQL_USER
+        value: traceforge_user
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+
+  # FastAPI Backend
+  - type: web
+    name: traceforge-api
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/system/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PORT
+        value: "8000"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: DB_HOST
+        fromService:
+          name: traceforge-mysql
+          type: pserv
+          property: host
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        value: traceforge_user
+      - key: DB_PASSWORD
+        fromService:
+          name: traceforge-mysql
+          type: pserv
+          envVarKey: MYSQL_PASSWORD
+      - key: DB_NAME
+        value: traceforge_db
+      - key: SCHEDULER_ENABLED
+        value: "false"
+
+  # Notification Worker
+  - type: worker
+    name: traceforge-worker
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    dockerCommand: python -m app.workers.notification_worker
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DB_HOST
+        fromService:
+          name: traceforge-mysql
+          type: pserv
+          property: host
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        value: traceforge_user
+      - key: DB_PASSWORD
+        fromService:
+          name: traceforge-mysql
+          type: pserv
+          envVarKey: MYSQL_PASSWORD
+      - key: DB_NAME
+        value: traceforge_db
+      - key: SCHEDULER_ENABLED
+        value: "false"
+
+  # React + Nginx
+  - type: web
+    name: traceforge-frontend
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./nginx/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "80"
+      - key: TRACEFORGE_BACKEND_HOST
+        fromService:
+          name: traceforge-api
+          type: web
+          property: hostport
