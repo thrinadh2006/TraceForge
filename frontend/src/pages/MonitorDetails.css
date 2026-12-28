@@ -1,0 +1,455 @@
+.monitor-details-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--tf-bg);
+  color: var(--tf-text);
+}
+
+/* SIDEBAR */
+
+.monitor-details-sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: var(--tf-sidebar);
+  color: var(--tf-text);
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--tf-border);
+}
+
+.monitor-details-brand {
+  margin-bottom: 40px;
+}
+
+.monitor-details-brand h2 {
+  font-size: 25px;
+  color: var(--tf-text);
+  margin-bottom: 5px;
+}
+
+.monitor-details-brand span {
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+.monitor-details-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.monitor-details-nav a {
+  padding: 13px 15px;
+  color: var(--tf-muted);
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.2s ease;
+}
+
+.monitor-details-nav a:hover {
+  background: var(--tf-panel-raised);
+  color: var(--tf-text);
+}
+
+.monitor-details-nav a.active {
+  background: rgba(54, 201, 143, 0.13);
+  color: var(--tf-green);
+}
+
+.monitor-details-user {
+  margin-top: auto;
+  padding-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.monitor-details-user span {
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+.monitor-details-user button {
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid var(--tf-border);
+  background: transparent;
+  color: var(--tf-muted);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.monitor-details-user button:hover {
+  color: var(--tf-red);
+  border-color: var(--tf-red);
+}
+
+/* MAIN */
+
+.monitor-details-main {
+  flex: 1;
+  min-width: 0;
+  padding: 35px;
+  background: var(--tf-bg);
+}
+
+.monitor-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.monitor-back-link {
+  display: inline-block;
+  margin-bottom: 15px;
+  color: var(--tf-green);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.monitor-back-link:hover {
+  text-decoration: underline;
+}
+
+.monitor-details-header h1 {
+  font-size: 28px;
+  color: var(--tf-text);
+  margin-bottom: 8px;
+}
+
+.monitor-details-header p {
+  color: var(--tf-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.monitor-check-button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 7px;
+  background: var(--tf-green);
+  color: #071a12;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.monitor-check-button:hover {
+  background: var(--tf-green-hover);
+}
+
+.monitor-check-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* SECTIONS */
+
+.monitor-details-section {
+  margin-bottom: 35px;
+}
+
+.monitor-details-section h2 {
+  font-size: 19px;
+  color: var(--tf-text);
+  margin-bottom: 18px;
+}
+
+/* INFORMATION */
+
+.monitor-info-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.monitor-info-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.monitor-info-card span {
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+.monitor-info-card strong {
+  color: var(--tf-text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.monitor-url-value {
+  color: #8ab4f8;
+  overflow-wrap: anywhere;
+}
+
+/* STATUS */
+
+.monitor-detail-status {
+  display: inline-block;
+  width: fit-content;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px !important;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.monitor-detail-status.up {
+  background: rgba(54, 201, 143, 0.13);
+  color: var(--tf-green);
+}
+
+.monitor-detail-status.down {
+  background: rgba(217, 119, 119, 0.13);
+  color: var(--tf-red);
+}
+
+.monitor-detail-status.pending {
+  background: rgba(229, 174, 85, 0.13);
+  color: var(--tf-amber);
+}
+
+/* PERFORMANCE */
+
+.monitor-performance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.monitor-performance-card {
+  padding: 20px;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  min-width: 0;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.monitor-performance-card:hover {
+  border-color: rgba(54, 201, 143, 0.35);
+  transform: translateY(-2px);
+}
+
+.monitor-performance-card span {
+  font-size: 12px;
+  color: var(--tf-muted);
+}
+
+.monitor-performance-card h2 {
+  margin-top: 12px;
+  font-size: 23px;
+  color: var(--tf-text);
+  overflow-wrap: anywhere;
+}
+
+.performance-success {
+  color: var(--tf-green) !important;
+}
+
+.performance-failure {
+  color: var(--tf-red) !important;
+}
+
+/* RECENT MONITORING HISTORY */
+
+.monitor-history-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.monitor-history-heading a {
+  font-size: 13px;
+  color: var(--tf-green);
+  text-decoration: none;
+}
+
+.monitor-history-heading a:hover {
+  text-decoration: underline;
+}
+
+.monitor-history-container {
+  overflow-x: auto;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+}
+
+.monitor-history-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  background: var(--tf-panel);
+}
+
+.monitor-history-table thead tr {
+  background: var(--tf-panel-raised);
+}
+
+.monitor-history-table th {
+  background: var(--tf-panel-raised);
+  color: #b5c2bb;
+  font-weight: 700;
+}
+
+.monitor-history-table th,
+.monitor-history-table td {
+  text-align: left;
+  padding: 16px;
+  border-bottom: 1px solid var(--tf-border);
+  font-size: 13px;
+}
+
+.monitor-history-table tbody tr,
+.monitor-history-table tbody td {
+  background: var(--tf-panel);
+  color: #b8c4be;
+}
+
+.monitor-history-table tbody tr:hover td {
+  background: var(--tf-panel-raised);
+  color: var(--tf-text);
+}
+
+.monitor-history-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.monitor-history-empty {
+  text-align: center;
+  color: var(--tf-muted);
+}
+
+/* QUICK LINKS */
+
+.monitor-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.monitor-quick-links a {
+  padding: 12px 18px;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: 8px;
+  color: var(--tf-green);
+  text-decoration: none;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.monitor-quick-links a:hover {
+  background: var(--tf-panel-raised);
+  border-color: var(--tf-green);
+}
+
+/* MESSAGES */
+
+.monitor-message {
+  padding: 14px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.monitor-message.error {
+  background: rgba(217, 119, 119, 0.12);
+  border: 1px solid rgba(217, 119, 119, 0.25);
+  color: #e9aaaa;
+}
+
+.monitor-message.success {
+  background: rgba(54, 201, 143, 0.12);
+  border: 1px solid rgba(54, 201, 143, 0.25);
+  color: #9be2bf;
+}
+
+.monitor-details-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 15px;
+  color: var(--tf-muted);
+}
+
+/* FOOTER */
+
+.monitor-details-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--tf-border);
+  text-align: center;
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+/* ACCESSIBILITY */
+
+.monitor-details-layout a:focus-visible,
+.monitor-details-layout button:focus-visible {
+  outline: 2px solid var(--tf-green);
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .monitor-performance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 750px) {
+  .monitor-details-layout {
+    flex-direction: column;
+  }
+
+  .monitor-details-sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .monitor-details-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .monitor-details-user {
+    margin-top: 20px;
+  }
+
+  .monitor-details-main {
+    padding: 22px 15px;
+  }
+
+  .monitor-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 450px) {
+  .monitor-performance-grid,
+  .monitor-info-card {
+    grid-template-columns: 1fr;
+  }
+}

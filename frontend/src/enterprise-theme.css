@@ -1,0 +1,587 @@
+/* TraceForge shared dark enterprise theme. Page CSS remains responsible for layout. */
+:root {
+  color-scheme: dark;
+  --tf-bg: #101413;
+  --tf-sidebar: #171d1b;
+  --tf-panel: #1b2220;
+  --tf-panel-raised: #222a27;
+  --tf-border: #303936;
+  --tf-text: #e8eeeb;
+  --tf-muted: #9aa8a1;
+  --tf-green: #36c98f;
+  --tf-green-hover: #27ae78;
+  --tf-amber: #e5ae55;
+  --tf-red: #d97777;
+  --tf-purple: #a78bfa;
+  --tf-orange: #fb923c;
+  --tf-radius: 12px;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--tf-bg);
+}
+
+body {
+  background: var(--tf-bg) !important;
+  color: var(--tf-text) !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--tf-green);
+  outline-offset: 2px;
+}
+
+#root,
+.app-container,
+.dashboard-layout,
+.monitor-layout,
+.monitor-details-layout {
+  min-height: 100vh;
+  background: var(--tf-bg) !important;
+  color: var(--tf-text) !important;
+}
+
+.sidebar,
+.dashboard-sidebar,
+.monitor-sidebar,
+.monitor-details-sidebar {
+  background: var(--tf-sidebar) !important;
+  color: var(--tf-text) !important;
+  border-right: 1px solid var(--tf-border) !important;
+}
+
+.sidebar-brand h2,
+.brand h2,
+.dashboard-brand h2,
+.monitor-brand h2,
+.monitor-details-brand h2 {
+  color: var(--tf-text) !important;
+}
+
+.sidebar-brand span,
+.brand p,
+.dashboard-brand span,
+.monitor-brand span,
+.monitor-details-brand span,
+.sidebar-heading,
+.nav-heading {
+  color: var(--tf-muted) !important;
+}
+
+.brand-icon,
+.sidebar .brand-icon,
+.auth-brand .brand-icon {
+  background: var(--tf-green) !important;
+  color: #0c1712 !important;
+}
+
+.nav-item,
+.navigation a,
+.dashboard-nav a,
+.monitor-navigation a,
+.monitor-details-nav a {
+  color: #b8c4be !important;
+  border-radius: 8px;
+}
+
+.nav-item:hover,
+.nav-item.active,
+.navigation a:hover,
+.navigation a.active,
+.dashboard-nav a:hover,
+.dashboard-nav a.active,
+.monitor-navigation a:hover,
+.monitor-navigation a.active,
+.monitor-details-nav a:hover,
+.monitor-details-nav a.active {
+  background: #26332d !important;
+  color: #e8fff3 !important;
+}
+
+.main-area,
+.main-content,
+.dashboard-main,
+.monitor-main,
+.monitor-details-main {
+  background: var(--tf-bg) !important;
+  color: var(--tf-text) !important;
+}
+
+.topbar,
+.monitor-header {
+  border-color: var(--tf-border) !important;
+  color: var(--tf-text) !important;
+}
+
+.topbar h1,
+.topbar h2,
+.monitor-header h1,
+.monitor-header h2,
+.dashboard-main h1,
+.dashboard-main h2,
+.main-area h1,
+.main-area h2,
+.main-content h1,
+.main-content h2,
+.monitor-main h1,
+.monitor-main h2,
+.monitor-details-main h1,
+.monitor-details-main h2 {
+  color: var(--tf-text) !important;
+}
+
+.breadcrumb,
+.topbar p,
+.dashboard-main p,
+.main-area p,
+.main-content p,
+.monitor-main p,
+.monitor-details-main p {
+  color: var(--tf-muted);
+}
+
+.environment-badge,
+.profile-avatar {
+  background: #29372f !important;
+  color: #9be7bd !important;
+}
+
+.status-dot {
+  background: var(--tf-green) !important;
+}
+
+.sidebar-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+  width: 36px;
+  height: 36px;
+  margin: 0 2px 12px auto;
+  border: 1px solid var(--tf-border);
+  border-radius: 8px;
+  background: #202724;
+  color: #b7c5bd;
+  cursor: pointer;
+}
+
+.sidebar-collapse-toggle:hover {
+  background: #29372f;
+  color: var(--tf-green);
+}
+
+/* Shared page panels and metrics */
+.auth-card,
+.dashboard-stat-card,
+.summary-card,
+.reliability-card,
+.availability-card,
+.alerts-stat-card,
+.history-stat-card,
+.incident-stat-card,
+.history-filter-card,
+.monitor-info-card,
+.monitor-performance-card,
+.severity-section,
+.error-category-section,
+.incident-table-section,
+.incident-details-panel,
+.diagnostic-section,
+.incident-detail-block,
+.monitor-modal,
+.reliability-chart-card,
+.availability-chart-card,
+.reliability-table-card,
+.availability-table-card,
+.dashboard-table-container,
+.monitor-table-section,
+.history-table-section,
+.alerts-content,
+.notifications-table-wrap,
+.notifications-toolbar,
+.analytics-card,
+.dashboard-panel,
+.quick-links,
+.monitor-card,
+.monitor-table-card {
+  background: var(--tf-panel) !important;
+  color: var(--tf-text) !important;
+  border: 1px solid var(--tf-border) !important;
+  border-radius: var(--tf-radius) !important;
+  box-shadow: none !important;
+}
+
+.alerts-content-header,
+.notifications-toolbar,
+.table-header,
+.history-table-heading,
+.incident-table-heading {
+  border-color: var(--tf-border) !important;
+  color: var(--tf-text) !important;
+}
+
+section[class*="stat"],
+section[class*="statistics"],
+section[class*="section"] {
+  color: var(--tf-text);
+}
+
+/* Consistent tables */
+table {
+  color: var(--tf-text) !important;
+  border-color: var(--tf-border) !important;
+}
+
+thead,
+thead tr,
+th {
+  background: #202724 !important;
+  color: #aab8b1 !important;
+  border-color: var(--tf-border) !important;
+}
+
+td,
+tr {
+  border-color: var(--tf-border) !important;
+}
+
+tbody tr:hover {
+  background: #202824 !important;
+}
+
+/* Inputs and selects */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background: #151b19 !important;
+  color: var(--tf-text) !important;
+  border-color: #3a4540 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #76847d !important;
+}
+
+label,
+.form-group label,
+.alert-rule-form label {
+  color: #c1ccc6 !important;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--tf-green);
+}
+
+/* Primary actions share one restrained accent; semantic danger/status colors stay local. */
+.auth-button,
+.refresh-button,
+.monitor-primary-button,
+.availability-actions button,
+.history-refresh-button,
+.incident-refresh-button,
+.alerts-refresh,
+.monitor-details-main button:not(.logout-button) {
+  background: var(--tf-green) !important;
+  color: #0d1712 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.auth-button:hover,
+.refresh-button:hover,
+.monitor-primary-button:hover,
+.availability-actions button:hover,
+.history-refresh-button:hover,
+.alerts-refresh:hover,
+.monitor-details-main button:not(.logout-button):hover {
+  background: var(--tf-green-hover) !important;
+}
+
+.logout-button,
+.dashboard-logout {
+  background: #382727 !important;
+  color: #efaaaa !important;
+}
+
+.auth-page {
+  background: radial-gradient(ellipse at 50% 0%, #1c2922 0%, var(--tf-bg) 58%) !important;
+}
+
+.auth-card {
+  border-radius: 16px !important;
+}
+
+.auth-brand h1,
+.auth-heading h2 {
+  color: var(--tf-text) !important;
+}
+
+.auth-brand p,
+.auth-heading p,
+.auth-footer {
+  color: var(--tf-muted) !important;
+}
+
+.auth-footer a {
+  color: var(--tf-green) !important;
+}
+
+.auth-error,
+.alerts-error,
+.notifications-error {
+  background: #392626 !important;
+  border-color: #5c3838 !important;
+  color: #f0aaaa !important;
+}
+
+.auth-success {
+  background: #1c3529 !important;
+  border-color: #315c45 !important;
+  color: #a4e7bd !important;
+}
+
+.alerts-empty,
+.notifications-empty,
+.history-empty,
+.incident-empty {
+  color: var(--tf-muted) !important;
+}
+
+.dashboard-table-container,
+.monitor-table-wrapper,
+.history-table-wrapper,
+.incident-table-wrapper,
+.alerts-table-wrapper,
+.notifications-table-wrap {
+  overflow-x: auto;
+}
+
+.monitor-modal-overlay,
+.incident-details-overlay {
+  background: rgb(4 8 6 / 78%) !important;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.modal-heading,
+.incident-details-panel header {
+  border-color: var(--tf-border) !important;
+}
+
+.loader,
+.analytics-spinner,
+.availability-spinner {
+  border-color: #303936 !important;
+  border-top-color: var(--tf-green) !important;
+}
+
+.analytics-loading,
+.availability-loading,
+.monitor-details-loading,
+.alerts-loading,
+.auth-loading {
+  color: var(--tf-muted) !important;
+}
+
+.alerts-empty h3,
+.alerts-empty p {
+  color: inherit !important;
+}
+
+.alert-status.active,
+.alert-severity.critical {
+  background: #402727 !important;
+  color: #eeaaaa !important;
+}
+
+.alert-status.acknowledged,
+.alert-severity.warning {
+  background: #3b3222 !important;
+  color: #e9c27f !important;
+}
+
+.alert-status.resolved,
+.alert-status.disabled {
+  background: #20372c !important;
+  color: #9de0b7 !important;
+}
+
+.notification-status.processing {
+  background: #302944 !important;
+  color: #c7b5f2 !important;
+}
+
+@media (min-width: 761px) {
+  html.tf-sidebar-collapsed .sidebar,
+  html.tf-sidebar-collapsed .dashboard-sidebar,
+  html.tf-sidebar-collapsed .monitor-sidebar,
+  html.tf-sidebar-collapsed .monitor-details-sidebar {
+    width: 78px !important;
+    min-width: 78px !important;
+    padding-inline: 8px !important;
+  }
+
+  html.tf-sidebar-collapsed .sidebar-brand h2,
+  html.tf-sidebar-collapsed .sidebar-brand span,
+  html.tf-sidebar-collapsed .brand > div:last-child,
+  html.tf-sidebar-collapsed .dashboard-brand,
+  html.tf-sidebar-collapsed .monitor-brand,
+  html.tf-sidebar-collapsed .monitor-details-brand,
+  html.tf-sidebar-collapsed .sidebar-heading,
+  html.tf-sidebar-collapsed .nav-heading,
+  html.tf-sidebar-collapsed .sidebar-footer,
+  html.tf-sidebar-collapsed .dashboard-sidebar-bottom,
+  html.tf-sidebar-collapsed .monitor-sidebar-bottom,
+  html.tf-sidebar-collapsed .monitor-details-user {
+    display: none !important;
+  }
+
+  html.tf-sidebar-collapsed .navigation,
+  html.tf-sidebar-collapsed .dashboard-nav,
+  html.tf-sidebar-collapsed .monitor-navigation,
+  html.tf-sidebar-collapsed .monitor-details-nav,
+  html.tf-sidebar-collapsed .sidebar-section {
+    gap: 5px !important;
+  }
+
+  html.tf-sidebar-collapsed .nav-item,
+  html.tf-sidebar-collapsed .navigation a,
+  html.tf-sidebar-collapsed .dashboard-nav a,
+  html.tf-sidebar-collapsed .monitor-navigation a,
+  html.tf-sidebar-collapsed .monitor-details-nav a {
+    justify-content: center !important;
+    width: 54px;
+    min-height: 42px;
+    overflow: hidden;
+    padding: 8px 4px !important;
+    font-size: 0 !important;
+  }
+
+  html.tf-sidebar-collapsed .nav-item span {
+    font-size: 17px !important;
+  }
+
+  html.tf-sidebar-collapsed .dashboard-nav a::first-letter,
+  html.tf-sidebar-collapsed .monitor-navigation a::first-letter,
+  html.tf-sidebar-collapsed .monitor-details-nav a::first-letter {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  html.tf-sidebar-collapsed .sidebar-collapse-toggle {
+    align-self: center;
+    margin: 0 auto 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sidebar-collapse-toggle {
+    display: none;
+  }
+
+  .app-container,
+  .dashboard-layout,
+  .monitor-layout,
+  .monitor-details-layout {
+    flex-direction: column !important;
+  }
+
+  .sidebar,
+  .dashboard-sidebar,
+  .monitor-sidebar,
+  .monitor-details-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px !important;
+    overflow-x: auto;
+  }
+
+  .sidebar-brand,
+  .brand,
+  .dashboard-brand,
+  .monitor-brand,
+  .monitor-details-brand {
+    flex: 0 0 auto;
+    padding: 0 !important;
+  }
+
+  .sidebar-brand h2,
+  .brand h2,
+  .dashboard-brand h2,
+  .monitor-brand h2,
+  .monitor-details-brand h2 {
+    font-size: 15px !important;
+  }
+
+  .sidebar-brand span,
+  .sidebar-heading,
+  .nav-heading,
+  .brand > div:last-child,
+  .sidebar-brand > span,
+  .dashboard-brand span,
+  .monitor-brand span,
+  .monitor-details-brand span,
+  .sidebar-footer > span,
+  .dashboard-user > div:last-child,
+  .monitor-sidebar-bottom > p,
+  .sidebar-footer,
+  .dashboard-sidebar-bottom,
+  .monitor-sidebar-bottom,
+  .monitor-details-user {
+    display: none !important;
+  }
+
+  .sidebar-section,
+  .navigation,
+  .dashboard-nav,
+  .monitor-navigation,
+  .monitor-details-nav {
+    display: flex !important;
+    flex: 0 0 auto;
+    flex-direction: row !important;
+    gap: 4px !important;
+    margin: 0 !important;
+  }
+
+  .nav-item,
+  .navigation a,
+  .dashboard-nav a,
+  .monitor-navigation a,
+  .monitor-details-nav a {
+    flex: 0 0 auto;
+    justify-content: center;
+    padding: 8px 10px !important;
+    white-space: nowrap;
+    font-size: 12px !important;
+  }
+
+  .main-content,
+  .main-area,
+  .dashboard-main,
+  .monitor-main,
+  .monitor-details-main {
+    padding-inline: 16px !important;
+  }
+}

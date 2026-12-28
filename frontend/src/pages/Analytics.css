@@ -1,0 +1,590 @@
+/* =========================================================
+   TRACEFORGE - ANALYTICS PAGE
+   Enterprise Dark Theme
+========================================================= */
+
+.reliability-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--tf-bg);
+  color: var(--tf-text);
+}
+
+.reliability-layout .sidebar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.reliability-layout .main-content {
+  min-width: 0;
+  flex: 1;
+  padding: 28px 34px 40px;
+  background: var(--tf-bg);
+}
+
+.reliability-layout .reliability-topbar {
+  min-height: 64px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--tf-border);
+}
+
+.reliability-layout .reliability-topbar h1 {
+  margin: 0;
+  color: var(--tf-text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.reliability-layout .reliability-heading {
+  min-width: 0;
+}
+
+.reliability-layout .reliability-page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px 0 0;
+}
+
+/* NAVIGATION */
+
+.reliability-layout .analytics-nav-icon {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--tf-border);
+  border-radius: 6px;
+  background: var(--tf-panel-raised);
+  color: var(--tf-green);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.reliability-layout .nav-item.active .analytics-nav-icon {
+  border-color: rgba(54, 201, 143, 0.35);
+  background: rgba(54, 201, 143, 0.12);
+  color: var(--tf-green);
+}
+
+/* INTRODUCTION AND FILTERS */
+
+.reliability-layout .reliability-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 26px;
+  padding: 22px;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+}
+
+.reliability-layout .reliability-intro-text {
+  min-width: 0;
+}
+
+.reliability-layout .analytics-section-label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--tf-green);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.reliability-layout .reliability-intro h2 {
+  margin: 0 0 8px;
+  color: var(--tf-text);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.reliability-layout .reliability-intro p {
+  margin: 0;
+  color: var(--tf-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.reliability-layout .reliability-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.reliability-layout .reliability-actions label {
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+.reliability-layout .reliability-actions select,
+.reliability-layout .reliability-actions button {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--tf-border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.reliability-layout .reliability-actions select {
+  min-width: 125px;
+  background: var(--tf-panel-raised);
+  color: var(--tf-text);
+  cursor: pointer;
+}
+
+.reliability-layout .reliability-actions button {
+  border-color: var(--tf-green);
+  background: var(--tf-green);
+  color: #0d1712;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reliability-layout .reliability-actions button:hover {
+  border-color: var(--tf-green-hover);
+  background: var(--tf-green-hover);
+}
+
+.reliability-layout .reliability-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+/* ERROR MESSAGE */
+
+.reliability-layout .reliability-error {
+  margin-bottom: 16px;
+  padding: 13px 15px;
+  border: 1px solid #5c3838;
+  border-radius: 8px;
+  background: #392626;
+  color: #f0aaaa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* SECTION HEADINGS */
+
+.reliability-layout .analytics-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 15px;
+}
+
+.reliability-layout .analytics-section-heading span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--tf-green);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.reliability-layout .analytics-section-heading h2 {
+  margin: 0;
+  color: var(--tf-text);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+/* KPI CARDS */
+
+.reliability-layout .reliability-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.reliability-layout .reliability-card {
+  position: relative;
+  min-width: 0;
+  min-height: 135px;
+  padding: 18px;
+  overflow: hidden;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.reliability-layout .reliability-card:hover {
+  border-color: #46554e;
+  transform: translateY(-2px);
+}
+
+.reliability-layout .reliability-card::before {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: 3px;
+  height: 32px;
+  border-radius: 0 3px 3px 0;
+  background: var(--tf-purple);
+  content: "";
+}
+
+.reliability-layout .reliability-card.healthy::before {
+  background: var(--tf-green);
+}
+
+.reliability-layout .reliability-card.critical::before {
+  background: var(--tf-red);
+}
+
+.reliability-layout .reliability-card.warning::before {
+  background: var(--tf-amber);
+}
+
+.reliability-layout .reliability-card.accent::before {
+  background: var(--tf-purple);
+}
+
+.reliability-layout .reliability-card span {
+  display: block;
+  min-height: 30px;
+  color: var(--tf-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.reliability-layout .reliability-card h2 {
+  margin: 9px 0 7px;
+  overflow-wrap: anywhere;
+  color: var(--tf-text);
+  font-size: clamp(20px, 2vw, 27px);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.reliability-layout .reliability-card small {
+  display: block;
+  color: var(--tf-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* CHARTS */
+
+.reliability-layout .reliability-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.reliability-layout .reliability-chart-card {
+  min-width: 0;
+  min-height: 350px;
+  padding: 19px;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+}
+
+.reliability-layout .reliability-chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.reliability-layout .reliability-chart-heading h3 {
+  margin: 0 0 6px;
+  color: var(--tf-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.reliability-layout .reliability-chart-heading span {
+  color: var(--tf-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.reliability-layout .reliability-chart-card .recharts-wrapper {
+  max-width: 100%;
+}
+
+.reliability-layout .reliability-chart-card .recharts-legend-item-text {
+  color: var(--tf-muted) !important;
+  font-size: 11px;
+}
+
+.reliability-layout .reliability-chart-card .recharts-tooltip-label {
+  color: var(--tf-text);
+}
+
+/* Recharts v3 responsive wrapper width safeguard */
+
+.reliability-layout .reliability-chart-card .recharts-responsive-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.reliability-layout .reliability-chart-card .recharts-responsive-container > div {
+  width: 100% !important;
+  min-width: 0;
+  overflow-x: visible;
+}
+
+/* EMPTY AND LOADING STATES */
+
+.reliability-layout .reliability-empty {
+  display: grid;
+  min-height: 250px;
+  place-items: center;
+  padding: 20px;
+  color: var(--tf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.reliability-layout .analytics-loading {
+  display: grid;
+  min-height: 350px;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--tf-muted);
+  font-size: 13px;
+}
+
+.reliability-layout .analytics-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--tf-border);
+  border-top-color: var(--tf-green);
+  border-radius: 50%;
+  animation: traceforge-analytics-spin 0.8s linear infinite;
+}
+
+@keyframes traceforge-analytics-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* MONITOR PERFORMANCE TABLE */
+
+.reliability-layout .reliability-table-card {
+  min-width: 0;
+  margin-bottom: 22px;
+  padding: 19px;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+}
+
+.reliability-layout .reliability-table-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.reliability-layout .reliability-table-heading h3 {
+  margin: 0 0 6px;
+  color: var(--tf-text);
+  font-size: 14px;
+}
+
+.reliability-layout .reliability-table-heading p {
+  margin: 0;
+  color: var(--tf-muted);
+  font-size: 11px;
+}
+
+.reliability-layout .reliability-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.reliability-layout .reliability-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+.reliability-layout .reliability-table th,
+.reliability-layout .reliability-table td {
+  padding: 13px;
+  border-bottom: 1px solid var(--tf-border);
+  text-align: left;
+  font-size: 12px;
+}
+
+.reliability-layout .reliability-table th {
+  color: var(--tf-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.reliability-layout .reliability-table td {
+  color: var(--tf-text);
+}
+
+.reliability-layout .reliability-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.reliability-layout .reliability-table tbody tr:hover {
+  background: var(--tf-panel-raised);
+}
+
+.reliability-layout .reliability-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* RELIABILITY SUMMARY */
+
+.reliability-layout .reliability-summary {
+  min-width: 0;
+  padding: 20px;
+  background: var(--tf-panel);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+}
+
+.reliability-layout .reliability-summary h3 {
+  margin: 0 0 19px;
+  color: var(--tf-text);
+  font-size: 15px;
+}
+
+.reliability-layout .reliability-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.reliability-layout .reliability-summary-grid div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reliability-layout .reliability-summary-grid span {
+  color: var(--tf-muted);
+  font-size: 11px;
+}
+
+.reliability-layout .reliability-summary-grid strong {
+  overflow-wrap: anywhere;
+  color: var(--tf-text);
+  font-size: 16px;
+}
+
+.reliability-layout .reliability-summary > small {
+  display: block;
+  margin-top: 20px;
+  color: var(--tf-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* ACCESSIBILITY */
+
+.reliability-layout button:focus-visible,
+.reliability-layout select:focus-visible {
+  outline: 2px solid var(--tf-green);
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 1250px) {
+  .reliability-layout .reliability-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .reliability-layout .main-content {
+    padding: 24px 22px 32px;
+  }
+
+  .reliability-layout .reliability-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .reliability-layout .reliability-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .reliability-layout .main-content {
+    padding: 20px 16px 28px;
+  }
+
+  .reliability-layout .reliability-topbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .reliability-layout .reliability-topbar .topbar-right {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .reliability-layout .reliability-intro {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .reliability-layout .reliability-actions {
+    flex-wrap: wrap;
+  }
+
+  .reliability-layout .reliability-actions select {
+    flex: 1;
+  }
+
+  .reliability-layout .reliability-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reliability-layout .reliability-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .reliability-layout .main-content {
+    padding-inline: 12px;
+  }
+
+  .reliability-layout .reliability-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reliability-layout .reliability-topbar .profile-information {
+    display: none;
+  }
+
+  .reliability-layout .reliability-chart-card {
+    padding: 13px;
+  }
+
+  .reliability-layout .reliability-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

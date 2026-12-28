@@ -1,0 +1,257 @@
+services:
+
+  mysql:
+    image: mysql:8.4
+
+    container_name: traceforge-mysql-production
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Production root password required}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-traceforge_db}
+      MYSQL_USER: ${MYSQL_USER:?Production database user required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Production database password required}
+
+    volumes:
+      - traceforge_production_mysql_data:/var/lib/mysql
+
+    networks:
+      - traceforge-production-network
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    mem_limit: 1g
+    cpus: 1.0
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+    container_name: traceforge-backend-production
+
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env.production
+
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-traceforge_db}
+      PYTHONUNBUFFERED: 1
+
+    expose:
+      - "8000"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    volumes:
+      - traceforge_production_backend_logs:/app/logs
+
+    networks:
+      - traceforge-production-network
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/system/health', timeout=3)"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+    mem_limit: 512m
+    cpus: 1.0
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+
+    container_name: traceforge-nginx-production
+
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - traceforge-production-network
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1/api/v1/system/health"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    mem_limit: 128m
+    cpus: 0.5
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+
+  notification-worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+    container_name: traceforge-notification-worker-production
+
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env.production
+
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-traceforge_db}
+      SCHEDULER_ENABLED: "false"
+
+    command: ["python", "-m", "app.workers.notification_worker"]
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    volumes:
+      - traceforge_production_backend_logs:/app/logs
+
+    networks:
+      - traceforge-production-network
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "from pathlib import Path; import time; p=Path('/tmp/traceforge-notification-worker.heartbeat'); assert p.exists() and time.time()-p.stat().st_mtime < 300"
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+
+  mysql-backup:
+    image: mysql:8.4
+    container_name: traceforge-mysql-backup-production
+    restart: unless-stopped
+
+    environment:
+      MYSQL_USER: ${MYSQL_USER:?Production database user required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Production database password required}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-traceforge_db}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+
+    command:
+      - sh
+      - -c
+      - >-
+        set -eu;
+        mkdir -p /backups;
+        case "$$BACKUP_INTERVAL_SECONDS" in ''|*[!0-9]*) echo "Invalid backup interval."; exit 1;; esac;
+        case "$$BACKUP_RETENTION_DAYS" in ''|*[!0-9]*) echo "Invalid backup retention."; exit 1;; esac;
+        test "$$BACKUP_INTERVAL_SECONDS" -ge 60;
+        test "$$BACKUP_RETENTION_DAYS" -ge 1;
+        while true; do
+          stamp=$$(date -u +%Y%m%dT%H%M%SZ);
+          tmp=/backups/traceforge_auto_$$stamp.sql.tmp;
+          if MYSQL_PWD="$$MYSQL_PASSWORD" mysqldump --host=mysql --user="$$MYSQL_USER" --single-transaction --no-tablespaces "$$MYSQL_DATABASE" > "$$tmp" && test -s "$$tmp"; then
+            mv "$$tmp" "/backups/traceforge_auto_$$stamp.sql";
+            find /backups -type f -name 'traceforge_auto_*.sql' -mtime "+$$BACKUP_RETENTION_DAYS" -delete;
+            echo "MySQL backup created and verified.";
+            sleep "$$BACKUP_INTERVAL_SECONDS";
+          else
+            echo "MySQL backup failed; incomplete output was not promoted. Retrying in 60 seconds.";
+            rm -f "$$tmp";
+            sleep 60;
+          fi;
+        done
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    volumes:
+      - ./backups:/backups
+
+    networks:
+      - traceforge-production-network
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+
+volumes:
+  traceforge_production_mysql_data:
+  traceforge_production_backend_logs:
+
+
+networks:
+  traceforge-production-network:
+    driver: bridge

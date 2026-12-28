@@ -1,0 +1,55 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+**/venv/**
+**/.venv/**
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+logs/
+**/logs/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend dependencies
+node_modules/
+frontend/node_modules/
+**/node_modules/**
+
+# Build files
+dist/
+build/
+frontend/dist/
+backend/logs/
+backend/.pytest_cache/
+
+# Database snapshots and archives are sensitive and are not image inputs.
+backups/
+*.sql
+*.zip
+
+# Operating system
+.DS_Store
+Thumbs.db

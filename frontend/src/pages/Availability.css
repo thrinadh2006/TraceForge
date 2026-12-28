@@ -1,0 +1,445 @@
+.availability-page {
+  min-width: 0;
+  color: var(--tf-text);
+}
+
+.availability-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.availability-intro h2 {
+  margin: 0;
+  color: var(--tf-text);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.availability-intro p {
+  margin: 8px 0 0;
+  color: var(--tf-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.availability-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.availability-actions select {
+  min-width: 150px;
+  padding: 9px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 7px;
+  outline: none;
+  background: var(--tf-panel);
+  color: var(--tf-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.availability-actions select:focus {
+  border-color: var(--tf-green);
+  box-shadow: 0 0 0 3px rgba(54, 201, 143, 0.1);
+}
+
+.availability-actions button {
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--tf-green);
+  color: #071b13;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.availability-actions button:hover {
+  background: var(--tf-green-hover);
+}
+
+.availability-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* KPI cards */
+
+.availability-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.availability-card {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  background: var(--tf-panel);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.availability-card:hover {
+  border-color: #46564f;
+  transform: translateY(-2px);
+}
+
+.availability-card > span {
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+.availability-card h2 {
+  margin: 12px 0 8px;
+  color: var(--tf-text);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.availability-card small {
+  color: var(--tf-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.success-value {
+  color: var(--tf-green) !important;
+}
+
+.failure-value {
+  color: var(--tf-red) !important;
+}
+
+.uptime-value {
+  color: var(--tf-green) !important;
+}
+
+/* Charts */
+
+.availability-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.availability-chart-card {
+  min-width: 0;
+  overflow: hidden;
+  padding: 21px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  background: var(--tf-panel);
+}
+
+.availability-chart-heading {
+  margin-bottom: 18px;
+}
+
+.availability-chart-heading h3 {
+  margin: 0 0 6px;
+  color: var(--tf-text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.availability-chart-heading span {
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+/* Recharts */
+
+.availability-chart-card .recharts-responsive-container {
+  min-width: 0;
+  min-height: 250px;
+}
+
+.availability-chart-card .recharts-responsive-container > div {
+  width: 100% !important;
+  min-width: 0;
+  overflow-x: visible;
+}
+
+.availability-chart-card .recharts-cartesian-grid line {
+  stroke: var(--tf-border);
+}
+
+.availability-chart-card .recharts-text {
+  fill: var(--tf-muted);
+  font-size: 11px;
+}
+
+.availability-chart-card .recharts-legend-item-text {
+  color: var(--tf-muted) !important;
+  font-size: 11px;
+}
+
+.availability-chart-card .recharts-tooltip-wrapper {
+  outline: none;
+}
+
+.availability-chart-card .recharts-default-tooltip {
+  border: 1px solid var(--tf-border) !important;
+  border-radius: 8px;
+  background: var(--tf-panel-raised) !important;
+  color: var(--tf-text) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.availability-chart-card .recharts-tooltip-label,
+.availability-chart-card .recharts-tooltip-item {
+  color: var(--tf-text) !important;
+}
+
+/* Table */
+
+.availability-table-card {
+  overflow: hidden;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  background: var(--tf-panel);
+}
+
+.availability-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--tf-border);
+}
+
+.availability-table-heading h3 {
+  margin: 0;
+  color: var(--tf-text);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.availability-table-heading p {
+  margin: 6px 0 0;
+  color: var(--tf-muted);
+  font-size: 12px;
+}
+
+.monitor-count {
+  padding: 5px 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 20px;
+  background: var(--tf-panel-raised);
+  color: var(--tf-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.availability-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.availability-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.availability-table th {
+  padding: 14px 17px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--tf-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.availability-table td {
+  padding: 15px 17px;
+  border-top: 1px solid var(--tf-border);
+  color: var(--tf-text);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.availability-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* Uptime badges */
+
+.uptime-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.uptime-badge.excellent {
+  border-color: rgba(54, 201, 143, 0.25);
+  background: rgba(54, 201, 143, 0.12);
+  color: var(--tf-green);
+}
+
+.uptime-badge.good {
+  border-color: rgba(229, 174, 85, 0.25);
+  background: rgba(229, 174, 85, 0.12);
+  color: var(--tf-amber);
+}
+
+.uptime-badge.poor {
+  border-color: rgba(217, 119, 119, 0.25);
+  background: rgba(217, 119, 119, 0.12);
+  color: var(--tf-red);
+}
+
+.uptime-badge.unavailable {
+  border-color: var(--tf-border);
+  background: var(--tf-panel-raised);
+  color: var(--tf-muted);
+}
+
+/* Information note */
+
+.availability-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 15px 17px;
+  border: 1px solid rgba(54, 201, 143, 0.2);
+  border-radius: 9px;
+  background: rgba(54, 201, 143, 0.06);
+  color: var(--tf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.availability-note strong {
+  flex-shrink: 0;
+  color: var(--tf-green);
+}
+
+.availability-note p {
+  margin: 0;
+}
+
+/* Loading */
+
+.availability-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 250px;
+  color: var(--tf-muted);
+  font-size: 13px;
+}
+
+.availability-spinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid var(--tf-border);
+  border-top-color: var(--tf-green);
+  border-radius: 50%;
+  animation: availability-spin 0.8s linear infinite;
+}
+
+@keyframes availability-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error and empty states */
+
+.availability-error {
+  margin: 15px 0;
+  padding: 13px 15px;
+  border: 1px solid rgba(217, 119, 119, 0.3);
+  border-radius: 8px;
+  background: rgba(217, 119, 119, 0.09);
+  color: var(--tf-red);
+  font-size: 13px;
+}
+
+.availability-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 30px 20px;
+  color: var(--tf-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+.availability-footer {
+  margin-top: 18px;
+  color: var(--tf-muted);
+  font-size: 11px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .availability-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .availability-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .availability-intro {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .availability-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .availability-actions {
+    width: 100%;
+  }
+
+  .availability-actions select,
+  .availability-actions button {
+    flex: 1;
+  }
+
+  .availability-chart-card {
+    padding: 16px;
+  }
+
+  .availability-table-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .availability-note {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
