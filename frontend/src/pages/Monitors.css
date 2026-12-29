@@ -1,6 +1,6 @@
 /* =========================================
    TRACEFORGE — MONITORS PAGE
-   Dark Enterprise UI
+   Professional Dark Enterprise UI
 ========================================= */
 
 .monitor-layout {
@@ -10,7 +10,7 @@
   color: var(--tf-text);
 }
 
-/* Sidebar */
+/* SIDEBAR */
 
 .monitor-sidebar {
   width: 250px;
@@ -65,7 +65,7 @@
   border-top: 1px solid var(--tf-border);
 }
 
-/* Main content */
+/* MAIN CONTENT */
 
 .monitor-main {
   flex: 1;
@@ -118,11 +118,11 @@
   transform: translateY(-1px);
 }
 
-/* Summary cards */
+/* SUMMARY CARDS */
 
 .monitor-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 26px;
 }
@@ -141,21 +141,19 @@
   transform: translateY(-2px);
 }
 
-.summary-card h3 {
-  margin: 0 0 12px;
+.summary-card span {
   color: var(--tf-muted);
   font-size: 13px;
-  font-weight: 500;
 }
 
 .summary-card h2 {
-  margin: 0;
+  margin: 12px 0 0;
   color: var(--tf-text);
   font-size: 28px;
   font-weight: 700;
 }
 
-/* Monitor table section */
+/* MONITOR TABLE */
 
 .monitor-table-section {
   overflow: hidden;
@@ -184,7 +182,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
   padding: 8px 13px;
   border: 1px solid var(--tf-border);
   border-radius: 7px;
@@ -193,7 +190,6 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .monitor-refresh-button:hover {
@@ -214,7 +210,7 @@
 
 .monitor-table th {
   padding: 14px 18px;
-  background: rgba(255, 255, 255, 0.02);
+  background: #202724;
   color: var(--tf-muted);
   font-size: 11px;
   font-weight: 650;
@@ -231,26 +227,37 @@
   vertical-align: middle;
 }
 
-.monitor-table tbody tr {
-  transition: background 0.2s ease;
-}
-
 .monitor-table tbody tr:hover {
   background: rgba(255, 255, 255, 0.025);
 }
 
 .monitor-name {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   color: var(--tf-text);
+}
+
+.monitor-name strong {
   font-weight: 650;
 }
 
-/* Status badges */
+.monitor-name span {
+  max-width: 260px;
+  overflow: hidden;
+  color: var(--tf-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-.status-badge {
+/* STATUS BADGES */
+
+.status-badge,
+.enabled-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   padding: 5px 10px;
   border: 1px solid transparent;
   border-radius: 20px;
@@ -268,24 +275,21 @@
 }
 
 .status-down {
-  border-color: rgba(217, 119, 119, 0.2);
   background: rgba(217, 119, 119, 0.12);
   color: var(--tf-red);
 }
 
 .status-pending {
-  border-color: rgba(229, 174, 85, 0.2);
   background: rgba(229, 174, 85, 0.12);
   color: var(--tf-amber);
 }
 
 .paused {
-  border-color: var(--tf-border);
   background: var(--tf-panel-raised);
   color: var(--tf-muted);
 }
 
-/* Actions */
+/* ACTIONS */
 
 .monitor-actions {
   display: flex;
@@ -294,10 +298,8 @@
   flex-wrap: wrap;
 }
 
+.monitor-actions button,
 .action-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   padding: 6px 9px;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -306,11 +308,10 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.2s ease;
 }
 
-.action-link:hover {
-  background: var(--tf-panel-raised);
+.action-link {
+  color: var(--tf-text);
 }
 
 .action-edit {
@@ -325,7 +326,12 @@
   color: var(--tf-red);
 }
 
-/* Empty state */
+.monitor-actions button:hover,
+.action-link:hover {
+  background: var(--tf-panel-raised);
+}
+
+/* EMPTY STATE */
 
 .monitor-empty {
   padding: 55px 20px;
@@ -334,7 +340,11 @@
   font-size: 14px;
 }
 
-/* Alerts */
+.monitor-empty h3 {
+  color: var(--tf-text);
+}
+
+/* ALERTS */
 
 .monitor-alert {
   margin-bottom: 18px;
@@ -345,186 +355,302 @@
 }
 
 .monitor-alert.error {
-  border-color: rgba(217, 119, 119, 0.3);
   background: rgba(217, 119, 119, 0.09);
   color: var(--tf-red);
 }
 
 .monitor-alert.success {
-  border-color: rgba(54, 201, 143, 0.3);
   background: rgba(54, 201, 143, 0.09);
   color: var(--tf-green);
 }
 
-/* Modal */
+/* =========================================
+   CREATE / EDIT MONITOR MODAL
+========================================= */
 
 .monitor-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(5px);
+
+  padding: 24px;
+  overflow-y: auto;
+
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .monitor-modal {
   width: 100%;
   max-width: 560px;
-  max-height: 90vh;
+  max-height: calc(100vh - 48px);
+
   overflow-y: auto;
-  padding: 26px;
+
+  padding: 28px;
+
   border: 1px solid var(--tf-border);
-  border-radius: 14px;
+  border-radius: 16px;
+
   background: var(--tf-panel);
-  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
+
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
 }
 
-.monitor-modal-heading {
+/* MODAL HEADING
+   These selectors match Monitors.jsx */
+
+.monitor-modal .modal-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 22px;
+  gap: 18px;
+
+  margin-bottom: 26px;
+  padding-bottom: 20px;
+
+  border-bottom: 1px solid var(--tf-border);
 }
 
-.monitor-modal-heading h2 {
+.monitor-modal .modal-heading h2 {
   margin: 0;
   color: var(--tf-text);
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
 }
 
-.monitor-modal-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--tf-border);
-  border-radius: 7px;
-  background: var(--tf-panel-raised);
+.monitor-modal .modal-heading p {
+  margin: 8px 0 0;
   color: var(--tf-muted);
-  font-size: 18px;
-  cursor: pointer;
-}
-
-.monitor-modal-close:hover {
-  color: var(--tf-text);
-  border-color: var(--tf-muted);
-}
-
-/* Form */
-
-.monitor-modal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 17px;
-}
-
-.monitor-modal-form label {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--tf-text);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.monitor-modal-form input,
-.monitor-modal-form select,
-.monitor-modal-form textarea {
-  width: 100%;
-  padding: 11px 12px;
-  border: 1px solid var(--tf-border);
-  border-radius: 7px;
-  outline: none;
-  background: var(--tf-bg);
-  color: var(--tf-text);
   font-size: 13px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.monitor-modal-form input:focus,
-.monitor-modal-form select:focus,
-.monitor-modal-form textarea:focus {
-  border-color: var(--tf-green);
-  box-shadow: 0 0 0 3px rgba(54, 201, 143, 0.1);
-}
-
-.monitor-modal-form input::placeholder,
-.monitor-modal-form textarea::placeholder {
-  color: #718078;
-}
-
-.monitor-modal-form small {
-  display: block;
-  margin-top: 6px;
-  color: var(--tf-muted);
-  font-size: 11px;
   line-height: 1.5;
 }
 
-.monitor-modal-form .form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
+.monitor-modal .modal-close {
+  flex: 0 0 auto;
 
-.monitor-modal-form .checkbox-group {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-}
+  justify-content: center;
 
-.monitor-modal-form .checkbox-group input {
-  width: auto;
-  accent-color: var(--tf-green);
-}
+  width: 36px;
+  height: 36px;
 
-.monitor-modal-form .checkbox-group label {
-  margin: 0;
-  color: var(--tf-muted);
-  font-weight: 500;
-}
+  padding: 0;
 
-.monitor-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.monitor-modal-actions button {
-  padding: 10px 16px;
   border: 1px solid var(--tf-border);
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 650;
+  border-radius: 8px;
+
+  background: var(--tf-panel-raised);
+  color: var(--tf-muted);
+
+  font-size: 22px;
   cursor: pointer;
 }
 
-.monitor-modal-actions .cancel-button {
+.monitor-modal .modal-close:hover {
+  border-color: var(--tf-green);
+  color: var(--tf-text);
+}
+
+/* FORM LAYOUT */
+
+.monitor-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.monitor-modal form > label:not(.monitor-checkbox),
+.monitor-modal .form-grid > label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+
+  width: 100%;
+  margin: 0;
+
+  color: var(--tf-text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* INPUTS AND SELECTS */
+
+.monitor-modal input:not([type="checkbox"]),
+.monitor-modal select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  box-sizing: border-box;
+
+  padding: 11px 13px;
+
+  border: 1px solid var(--tf-border);
+  border-radius: 8px;
+
+  background: #151b19;
+  color: var(--tf-text);
+
+  font-family: inherit;
+  font-size: 13px;
+
+  outline: none;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.monitor-modal input:focus,
+.monitor-modal select:focus {
+  border-color: var(--tf-green);
+  box-shadow: 0 0 0 3px rgba(54, 201, 143, 0.12);
+}
+
+.monitor-modal input::placeholder {
+  color: #718078;
+}
+
+.monitor-modal select {
+  cursor: pointer;
+}
+
+.monitor-modal select option {
+  background: #151b19;
+  color: var(--tf-text);
+}
+
+/* HELP TEXT */
+
+.monitor-modal form label small {
+  display: block;
+  margin-top: 0;
+
+  color: var(--tf-muted);
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* TWO-COLUMN SETTINGS */
+
+.monitor-modal .form-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 18px;
+  width: 100%;
+}
+
+/* SCHEDULED MONITORING CHECKBOX */
+
+.monitor-modal .monitor-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  width: 100%;
+  margin: 0;
+  padding: 14px 15px;
+
+  border: 1px solid var(--tf-border);
+  border-radius: 9px;
+
+  background: var(--tf-panel-raised);
+
+  color: var(--tf-text);
+  font-size: 13px;
+  font-weight: 550;
+
+  cursor: pointer;
+}
+
+.monitor-modal .monitor-checkbox input[type="checkbox"] {
+  flex: 0 0 auto;
+
+  width: 17px;
+  height: 17px;
+
+  margin: 0;
+
+  accent-color: var(--tf-green);
+  cursor: pointer;
+}
+
+/* MODAL ACTION BUTTONS */
+
+.monitor-modal .modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  margin-top: 7px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--tf-border);
+}
+
+.monitor-modal .modal-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+
+  padding: 10px 19px;
+
+  border: 1px solid var(--tf-border);
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.monitor-modal .modal-cancel {
   background: var(--tf-panel-raised);
   color: var(--tf-text);
 }
 
-.monitor-modal-actions .cancel-button:hover {
+.monitor-modal .modal-cancel:hover {
   background: #303a35;
 }
 
-.monitor-modal-actions .submit-button {
+.monitor-modal .modal-actions .monitor-primary-button {
   border-color: transparent;
   background: var(--tf-green);
   color: #071b13;
 }
 
-.monitor-modal-actions .submit-button:hover {
+.monitor-modal .modal-actions .monitor-primary-button:hover {
   background: var(--tf-green-hover);
+  transform: translateY(-1px);
 }
 
-/* Responsive */
+.monitor-modal .modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
 @media (max-width: 1100px) {
   .monitor-main {
@@ -540,7 +666,7 @@
   }
 }
 
-@media (max-width: 750px) {
+@media (max-width: 760px) {
   .monitor-layout {
     flex-direction: column;
   }
@@ -574,7 +700,7 @@
   }
 
   .monitor-summary {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .monitor-header {
@@ -588,7 +714,34 @@
   }
 
   .monitor-modal {
-    padding: 20px;
+    max-width: 520px;
+    padding: 23px;
+  }
+}
+
+@media (max-width: 520px) {
+  .monitor-modal-overlay {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .monitor-modal {
+    max-height: calc(100vh - 24px);
+    padding: 19px;
+    border-radius: 12px;
+  }
+
+  .monitor-modal .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .monitor-modal .modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .monitor-modal .modal-actions button {
+    width: 100%;
   }
 }
 
@@ -601,15 +754,7 @@
     font-size: 22px;
   }
 
-  .monitor-modal-form .form-grid {
+  .monitor-summary {
     grid-template-columns: 1fr;
-  }
-
-  .monitor-modal-actions {
-    flex-direction: column-reverse;
-  }
-
-  .monitor-modal-actions button {
-    width: 100%;
   }
 }
