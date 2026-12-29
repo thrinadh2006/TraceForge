@@ -58,7 +58,7 @@ class Monitor(Base):
     enabled = Column(
         Boolean,
         default=True,
-        server_default=text("1"),
+        server_default=text("true"),
         nullable=False
     )
 

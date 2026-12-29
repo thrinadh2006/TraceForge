@@ -8,6 +8,7 @@ import jwt
 from pwdlib import PasswordHash
 from dotenv import load_dotenv
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.user1 import User
@@ -42,7 +43,8 @@ def verify_password(password: str, hashed_password: str):
 # Find user using email
 def get_user_by_email(db: Session, email: str):
 
-    return db.query(User).filter(User.email == email).first()
+    # PostgreSQL is case-sensitive (MySQL was not), so compare in lower case.
+    return db.query(User).filter(func.lower(User.email) == email.lower()).first()
 
 
 # Authenticate user

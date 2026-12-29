@@ -8,10 +8,10 @@ from sqlalchemy.engine import URL
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 
-# FIND BACKEND DIRECTORY
+# BACKEND DIRECTORY
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# LOAD BACKEND .ENV FILE
+# LOAD ENVIRONMENT VARIABLES
 ENV_FILE = BASE_DIR / ".env"
 
 load_dotenv(
@@ -21,7 +21,6 @@ load_dotenv(
 
 
 # DATABASE CONFIGURATION
-
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
@@ -62,10 +61,62 @@ if not DATABASE_URL:
     )
 
 
+# POSTGRESQL DRIVER COMPATIBILITY
+if isinstance(DATABASE_URL, str):
+
+    for prefix in ("postgresql://", "postgres://"):
+
+        if DATABASE_URL.startswith(prefix):
+            DATABASE_URL = (
+                "postgresql+psycopg://"
+                + DATABASE_URL[len(prefix):]
+            )
+            break
+
+
+# DATABASE SSL CONFIGURATION
+def get_database_connect_args():
+
+    verify_cert = os.getenv(
+        "DB_SSL_VERIFY_CERT",
+        "false"
+    ).lower() == "true"
+
+    verify_identity = os.getenv(
+        "DB_SSL_VERIFY_IDENTITY",
+        "false"
+    ).lower() == "true"
+
+    ca_path = os.getenv("DB_SSL_CA")
+
+    if not verify_cert and not verify_identity:
+        return {}
+
+    if not ca_path:
+        raise RuntimeError(
+            "DB_SSL_CA must be configured when database SSL "
+            "verification is enabled."
+        )
+
+    ca_file = Path(ca_path)
+
+    if not ca_file.is_file():
+        raise RuntimeError(
+            f"Database SSL certificate not found: {ca_file}"
+        )
+
+    return {
+        "ssl_verify_cert": verify_cert,
+        "ssl_verify_identity": verify_identity,
+        "ssl_ca": str(ca_file)
+    }
+
+
 # DATABASE ENGINE
 engine = create_engine(
     DATABASE_URL,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    connect_args=get_database_connect_args()
 )
 
 

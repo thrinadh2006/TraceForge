@@ -1,4 +1,4 @@
-# TraceForge Professional Completion Progress
+﻿# TraceForge Professional Completion Progress
 
 Last updated: 2026-12-27
 
@@ -116,3 +116,15 @@ New files:
 8. Review the remaining DNS rebinding and Redis shared-limiter items for multi-instance production.
 
 - Final source archive: `TraceForge_Professional_Final.zip`
+
+
+## TiDB Cloud and Render Deployment
+
+- Production database: TiDB Cloud Starter (MySQL-compatible), using TLS certificate verification.
+- Local development database: MySQL 8.4.
+- Backend deployment: Render Free Docker Web Service.
+- Frontend deployment: Render Free Static Site.
+- Database migrations have been executed successfully against TiDB Cloud through Alembic.
+- The notification worker runs alongside the API while the free web service is awake. Continuous background processing is not guaranteed because free services can spin down.
+- Existing local MySQL data has not been migrated to TiDB Cloud.
+- Deployment configuration is prepared; public deployment and end-to-end production verification remain pending.
