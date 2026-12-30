@@ -4,6 +4,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 // Public pages
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 // Protected pages
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -50,11 +52,32 @@ function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* Public Routes */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
 
-        {/* Dashboard */}
+        {/* PUBLIC ROUTES */}
+
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
+
+        {/* DASHBOARD */}
+
         <Route
           path="/"
           element={
@@ -64,7 +87,9 @@ function App() {
           }
         />
 
-        {/* Monitor Routes */}
+
+        {/* MONITOR ROUTES */}
+
         <Route
           path="/monitors"
           element={
@@ -83,7 +108,9 @@ function App() {
           }
         />
 
-        {/* Analytics */}
+
+        {/* ANALYTICS */}
+
         <Route
           path="/analytics"
           element={
@@ -93,7 +120,9 @@ function App() {
           }
         />
 
-        {/* Availability */}
+
+        {/* AVAILABILITY */}
+
         <Route
           path="/availability"
           element={
@@ -103,7 +132,9 @@ function App() {
           }
         />
 
-        {/* Incidents */}
+
+        {/* INCIDENTS */}
+
         <Route
           path="/incidents"
           element={
@@ -113,7 +144,9 @@ function App() {
           }
         />
 
-        {/* Alerts */}
+
+        {/* ALERTS */}
+
         <Route
           path="/alerts"
           element={
@@ -123,7 +156,9 @@ function App() {
           }
         />
 
-        {/* Monitoring History */}
+
+        {/* MONITORING HISTORY */}
+
         <Route
           path="/history"
           element={
@@ -133,7 +168,9 @@ function App() {
           }
         />
 
-        {/* Notifications */}
+
+        {/* NOTIFICATIONS */}
+
         <Route
           path="/notifications"
           element={
@@ -143,7 +180,9 @@ function App() {
           }
         />
 
-        {/* Administration */}
+
+        {/* ADMINISTRATION */}
+
         <Route
           path="/admin"
           element={
@@ -180,8 +219,14 @@ function App() {
           }
         />
 
-        {/* Unknown Routes */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+
+        {/* UNKNOWN ROUTES */}
+
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
       </Routes>
     </Suspense>
   );

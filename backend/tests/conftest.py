@@ -38,9 +38,8 @@ from app.models.monitoring_result1 import MonitoringResult
 from app.models.incident1 import Incident
 from app.models.team1 import Team, TeamMembership
 from app.models.audit_log1 import AuditLog
-
-# JWT TOKEN REVOCATION
 from app.models.revoked_token import RevokedToken
+from app.models.password_reset_token import PasswordResetToken
 
 
 @pytest.fixture

@@ -1,0 +1,78 @@
+/* =========================================
+   TRACEFORGE AUTHENTICATION ENHANCEMENTS
+========================================= */
+
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.auth-password-wrap input {
+  width: 100%;
+  padding-right: 65px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  border: none;
+  background: transparent;
+
+  color: var(--tf-green);
+  font-size: 12px;
+  font-weight: 700;
+
+  padding: 6px;
+  border-radius: 5px;
+
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.password-toggle:hover {
+  background: rgba(54, 201, 143, 0.12);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--tf-green);
+  outline-offset: 2px;
+}
+
+.auth-hint {
+  display: block;
+  margin-top: 7px;
+
+  color: var(--tf-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* =========================================
+   AUTHENTICATION RESPONSIVENESS
+========================================= */
+
+@media (max-width: 480px) {
+
+  .auth-page {
+    padding: 16px;
+  }
+
+  .auth-card {
+    padding: 27px 20px;
+  }
+
+  .auth-brand {
+    margin-bottom: 27px;
+  }
+
+  .auth-heading h2 {
+    font-size: 20px;
+  }
+
+}

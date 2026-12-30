@@ -1,9 +1,15 @@
 from uuid import uuid4
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 import os
 import time
 import jwt
+import secrets
+import hashlib
+
+from urllib.parse import quote
+
+from pydantic import BaseModel, EmailStr, Field
 
 from fastapi import (
     APIRouter,
@@ -22,6 +28,7 @@ from app.database import get_db
 
 from app.models.user1 import User
 from app.models.revoked_token import RevokedToken
+from app.models.password_reset_token import PasswordResetToken
 
 from app.schemas.user import (
     UserCreate,
@@ -30,6 +37,7 @@ from app.schemas.user import (
 )
 
 from app.services import auth_service
+from app.services.notification_service import send_email
 
 from app.dependencies.auth import get_current_user
 
@@ -48,8 +56,27 @@ oauth2_scheme = OAuth2PasswordBearer(
 
 _login_attempts: dict[str, list[float]] = {}
 _registration_attempts: dict[str, list[float]] = {}
+_password_reset_attempts: dict[str, list[float]] = {}
+
 _last_limiter_prune = 0.0
 _MAX_LIMITER_KEYS = 10000
+
+
+# PASSWORD RESET REQUEST SCHEMA
+class PasswordResetRequest(BaseModel):
+
+    email: EmailStr
+
+
+# PASSWORD RESET CONFIRMATION SCHEMA
+class PasswordResetConfirm(BaseModel):
+
+    token: str = Field(min_length=20, max_length=200)
+
+    new_password: str = Field(
+        min_length=8,
+        max_length=128
+    )
 
 
 def _is_rate_limited(
@@ -313,6 +340,224 @@ def login_user(
     return {
         "access_token": access_token,
         "token_type": "bearer"
+    }
+
+
+# FORGOT PASSWORD
+@router.post("/forgot-password")
+def forgot_password(
+    data: PasswordResetRequest,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+
+    generic_message = (
+        "If an account exists with this email, "
+        "a password reset link will be sent."
+    )
+
+    client_ip = request.client.host if request.client else "unknown"
+
+    if _is_rate_limited(
+        _password_reset_attempts,
+        f"ip:{client_ip}",
+        limit=5,
+        window_seconds=300
+    ):
+
+        raise HTTPException(
+            status_code=429,
+            detail="Too many password reset requests. Please try again later."
+        )
+
+    email = str(data.email).strip().lower()
+
+    user = auth_service.get_user_by_email(
+        db,
+        email
+    )
+
+    # Always return the same response for unknown accounts.
+    if user is None or not user.is_active:
+        return {
+            "message": generic_message
+        }
+
+    # Invalidate previous unused reset tokens.
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.user_id == user.id,
+        PasswordResetToken.used_at.is_(None)
+    ).update(
+        {
+            PasswordResetToken.used_at: utc_now_naive()
+        },
+        synchronize_session=False
+    )
+
+    # Generate a cryptographically secure token.
+    raw_token = secrets.token_urlsafe(48)
+
+    token_hash = hashlib.sha256(
+        raw_token.encode("utf-8")
+    ).hexdigest()
+
+    expires_at = utc_now_naive() + timedelta(minutes=30)
+
+    reset_record = PasswordResetToken(
+        id=str(uuid4()),
+        user_id=user.id,
+        token_hash=token_hash,
+        expires_at=expires_at
+    )
+
+    db.add(reset_record)
+
+    record_audit(
+        db,
+        actor=user,
+        action="auth.password_reset_requested",
+        resource_type="user",
+        resource_id=user.id,
+        request_id=getattr(request.state, "request_id", None)
+    )
+
+    db.commit()
+
+    # Use configured frontend URL.
+    frontend_url = os.getenv(
+        "FRONTEND_URL",
+        "https://traceforge-frontend.onrender.com"
+    ).rstrip("/")
+
+    reset_link = (
+        f"{frontend_url}/reset-password"
+        f"?token={quote(raw_token)}"
+    )
+
+    subject = "TraceForge - Password Reset"
+
+    body = f"""
+Hello {user.name},
+
+We received a request to reset your TraceForge account password.
+
+Use the following link to create a new password:
+
+{reset_link}
+
+This link expires in 30 minutes and can only be used once.
+
+If you did not request this change, you can safely ignore this email.
+
+Regards,
+TraceForge Security Team
+"""
+
+    try:
+
+        send_email(
+            recipient_email=user.email,
+            subject=subject,
+            body=body
+        )
+
+    except Exception:
+
+        # Invalidate the token if email delivery fails.
+        reset_record.used_at = utc_now_naive()
+
+        db.commit()
+
+        # Do not expose account existence or SMTP errors.
+        return {
+            "message": generic_message
+        }
+
+    return {
+        "message": generic_message
+    }
+
+
+# RESET PASSWORD
+@router.post("/reset-password")
+def reset_password(
+    data: PasswordResetConfirm,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+
+    token_hash = hashlib.sha256(
+        data.token.encode("utf-8")
+    ).hexdigest()
+
+    reset_record = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token_hash == token_hash
+    ).first()
+
+    if reset_record is None:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired password reset link."
+        )
+
+    now = utc_now_naive()
+
+    if (
+        reset_record.used_at is not None
+        or reset_record.expires_at <= now
+    ):
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired password reset link."
+        )
+
+    user = db.query(User).filter(
+        User.id == reset_record.user_id,
+        User.is_active.is_(True)
+    ).first()
+
+    if user is None:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired password reset link."
+        )
+
+    # Update password using the existing secure password hasher.
+    user.hashed_password = auth_service.hash_password(
+        data.new_password
+    )
+
+    # Mark the current token as used.
+    reset_record.used_at = now
+
+    # Invalidate all other outstanding reset tokens.
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.user_id == user.id,
+        PasswordResetToken.id != reset_record.id,
+        PasswordResetToken.used_at.is_(None)
+    ).update(
+        {
+            PasswordResetToken.used_at: now
+        },
+        synchronize_session=False
+    )
+
+    record_audit(
+        db,
+        actor=user,
+        action="auth.password_reset_completed",
+        resource_type="user",
+        resource_id=user.id,
+        request_id=getattr(request.state, "request_id", None)
+    )
+
+    db.commit()
+
+    return {
+        "message": "Password reset successful. Please log in with your new password."
     }
 
 
