@@ -1,174 +1,385 @@
-﻿# TraceForge – Final Engineering Audit
+# \# TraceForge — Final Technical Audit
 
-Last updated: 2026-12-28
+#
 
-TraceForge is a full-stack API Monitoring and Incident Intelligence Platform.
+# **Project:** TraceForge
 
-This document records implementation status and verification evidence from the final engineering review. Local production-style Docker execution is verified; public cloud deployment is not claimed.
+# **Category:** API Monitoring and Incident Intelligence Platform
 
-## Status definitions
+# **Audit Updated:** 31 December 2026
 
-- VERIFIED: Supported by automated tests or direct runtime verification.
-- IMPLEMENTED: Functionality exists; some integration or operational conditions remain unverified.
-- PARTIAL: Functionality exists with known limitations.
-- PENDING: Not completed or not independently verified.
-- NOT DEPLOYED: Requires external infrastructure or configuration.
+# **Target Quality:** Level 3 — Professional
 
-## 1. Application capabilities
+#
 
-| Feature | Status | Evidence / Notes |
-|---|---|---|
-| JWT authentication | VERIFIED | Authentication, token validation and revocation tested. |
-| Password hashing | VERIFIED | Password hashing and authentication tests passed. |
-| User registration and login | VERIFIED | Frontend and backend workflows tested. |
-| Monitor CRUD | VERIFIED | Backend tests and frontend workflow checks. |
-| Monitor ownership | VERIFIED | Authorization tests passed. |
-| Manual monitoring | VERIFIED | Monitoring workflow tested. |
-| Scheduled monitoring | IMPLEMENTED | Scheduler starts in the production backend; runtime scheduling is configurable. |
-| SSRF protection | VERIFIED WITH LIMITATION | Private, loopback, link-local, reserved and metadata destinations are checked. DNS pinning is not implemented. |
-| Incident lifecycle | VERIFIED | Incident creation, acknowledgement and resolution functionality implemented and tested. |
-| Alert rules and events | VERIFIED | Rule evaluation, event persistence and duplicate suppression covered by tests. |
-| Email notification queue | VERIFIED | Queue processing, retry state and delivery records tested. |
-| SMTP integration | IMPLEMENTED | Development end-to-end SMTP acceptance verified; mailbox receipt not independently confirmed. |
-| Notification worker | VERIFIED | Production container healthy; worker health checks successful. |
-| Reliability analytics | VERIFIED | Analytics endpoints and frontend modules tested. |
-| Availability reporting | VERIFIED | Availability functionality tested. |
-| Health reports | VERIFIED | Report functionality and CSV export implemented. |
-| Admin dashboard | VERIFIED | Frontend module and backend authorization coverage. |
-| User and role administration | IMPLEMENTED | Role and account-management functionality exists; administrative access is protected. |
-| Team management | VERIFIED | Team functionality and authorization tests passed. |
-| Audit logs | VERIFIED | Audit functionality and authorization tests passed. |
-| Responsive interface | TESTED | Frontend modules and responsive layouts reviewed. |
-| Dark enterprise styling | IMPLEMENTED | Shared application styling. |
+# \---
 
-## 2. Security assessment
+#
 
-| Security control | Status | Evidence |
-|---|---|---|
-| JWT signature and expiry validation | VERIFIED | Backend authentication implementation and tests. |
-| Persistent token revocation | VERIFIED | Revoked-token database table and authentication checks. |
-| Password hashing | VERIFIED | Password hashing implementation. |
-| Ownership and role authorization | VERIFIED | Backend authorization tests. |
-| Login and registration throttling | IMPLEMENTED | Process-local rate limiting. |
-| SSRF destination validation | IMPLEMENTED WITH LIMITATION | DNS rebinding/TOCTOU protection is not complete. |
-| Nginx API rate limiting | VERIFIED | Configured at 20 requests/second with burst allowance. |
-| Docker non-root backend execution | VERIFIED | Backend and worker run with UID 10001. |
-| Docker capability restrictions | VERIFIED | Capability dropping and no-new-privileges settings. |
-| Request logging | VERIFIED | Request IDs, method, path, status and duration. |
-| Generic error handling | VERIFIED | Internal database details are not returned in generic errors. |
-| X-Content-Type-Options | VERIFIED | HTTP response: nosniff. |
-| X-Frame-Options | VERIFIED | HTTP response: SAMEORIGIN. |
-| Referrer-Policy | VERIFIED | strict-origin-when-cross-origin. |
-| Permissions-Policy | VERIFIED | Camera, microphone and geolocation disabled. |
-| Content Security Policy | REPORT-ONLY | Policy is observed but not enforced. |
-| API documentation exposure | VERIFIED | /docs, /redoc and /openapi.json return HTTP 404 through Nginx. |
-| HTTPS and HSTS | PENDING | Production Nginx currently publishes HTTP port 80 only. |
+# \## 1. Project Overview
 
-## 3. Automated testing
+#
 
-### Backend
+# TraceForge is an API monitoring and incident intelligence platform designed to monitor API availability, track performance, detect failures, manage incidents, and provide operational visibility.
 
-- Latest full test suite: 61 passed.
-- No test failures in the reported final run.
-- Tests use isolated SQLite fixtures.
-- Coverage includes authentication, ownership, authorization, monitor operations, incidents, alerts, notification behavior, SSRF checks and related security behavior.
+#
 
-SQLite test results do not replace production MySQL concurrency and locking validation.
+# The platform includes a React frontend, FastAPI backend, relational database, monitoring scheduler, notification processing, and deployment configuration.
 
-### Frontend
+#
 
-- ESLint: passed.
-- Vite production build: passed.
-- All 15 major application modules were functionally reviewed.
-- Production frontend assets returned HTTP 200.
-- Browser navigation and route behavior were reviewed.
+# \## 2. Technology Stack
 
-## 4. Database and recovery
+#
 
-- Production database: MySQL 8.4.
-- Production migration revision: 6c2a9f41d8b7.
-- Production schema: 12 tables.
-- All expected application tables were present after migration.
-- Existing production data was preserved.
-- A pre-migration SQL backup was created and verified.
-- Development backup was restored into an isolated database.
-- Restored schema and migration revision were verified.
+# | Component | Technology |
 
-The production database was migrated forward. No destructive downgrade or database reset was performed.
+# |---|---|
 
-## 5. Docker and production runtime
+# | Frontend | React.js, Vite |
 
-All four production Compose services were verified healthy:
+# | Backend | Python, FastAPI |
 
-| Service | Status |
-|---|---|
-| MySQL | Healthy |
-| FastAPI backend | Healthy |
-| Nginx frontend | Healthy |
-| Notification worker | Healthy |
+# | Database | MySQL-compatible TiDB Cloud Starter |
 
-Additional verification:
+# | Local Database | MySQL 8.4 |
 
-- Production frontend returned HTTP 200.
-- Backend health endpoint returned HTTP 200.
-- Unauthenticated protected API request returned HTTP 401.
-- Frontend JavaScript and CSS assets returned HTTP 200.
-- Nginx security headers verified through HTTP.
-- API documentation routes were hidden.
-- Worker health-check executions succeeded.
-- All four services use unless-stopped restart policies.
+# | ORM | SQLAlchemy |
 
-This confirms local production-style container execution, not public internet deployment.
+# | Migrations | Alembic |
 
-## 6. Backup and notification operations
+# | Authentication | JWT, OAuth2 |
 
-### Backup
+# | Password Security | pwdlib password hashing |
 
-- Timestamped MySQL backup created.
-- Backup integrity and SQL contents checked.
-- Restore performed into a separate database.
-- Original production database was preserved.
-- Automated backup service and retention configuration are present in production Compose.
+# | Background Scheduling | APScheduler |
 
-### Notifications
+# | Containerization | Docker, Docker Compose |
 
-- SMTP configuration and authentication tested in development.
-- Application monitoring failure generated an alert event.
-- Notification delivery was queued.
-- Worker processed the delivery and recorded a successful send state.
-- Production notification worker health verified.
+# | Web Server | Nginx |
 
-A successful SMTP acceptance is not proof of final mailbox receipt.
+# | Deployment | Render |
 
-## 7. Known limitations and remaining work
+# | Version Control | Git, GitHub |
 
-1. Public deployment, domain configuration and HTTPS/TLS termination are pending.
-2. HSTS is not enabled because HTTPS is not configured.
-3. CSP remains in Report-Only mode.
-4. Authentication rate limiting is process-local; shared storage is required for multi-replica guarantees.
-5. DNS validation does not pin the validated IP to the HTTP connection; DNS rebinding protection is incomplete.
-6. MySQL concurrency and worker-locking behavior require additional dedicated production-scale validation.
-7. Production notification delivery has not been independently verified through a real mailbox.
-8. Exactly-once email delivery is not guaranteed; worker delivery is at-least-once.
+#
 
-## 8. Final assessment
+# \## 3. Core Features
 
-TraceForge demonstrates a substantial full-stack engineering implementation:
+#
 
-- React frontend and FastAPI backend.
-- MySQL persistence and Alembic migrations.
-- Authentication and authorization.
-- API monitoring and incident intelligence.
-- Alert evaluation and asynchronous notification delivery.
-- Reliability analytics and reports.
-- Admin, team and audit functionality.
-- Docker-based production-style deployment.
-- Nginx reverse proxy and security controls.
-- Backup and restore procedures.
-- Automated backend testing.
+# \### Authentication and User Management
 
-The local production-style environment and final verification checks passed.
+# \- User registration and login.
 
-Public deployment and the limitations listed above remain separate tasks and must not be represented as completed.
+# \- JWT-based authentication.
 
----
+# \- Protected API endpoints.
+
+# \- Secure password hashing.
+
+# \- Forgot-password functionality.
+
+# \- Password reset using expiring, single-use tokens.
+
+#
+
+# \### API Monitoring
+
+# \- Monitor registration and management.
+
+# \- Scheduled API health checks.
+
+# \- Availability tracking.
+
+# \- Response-time monitoring.
+
+# \- Monitoring result storage.
+
+#
+
+# \### Incident Management
+
+# \- Incident detection and tracking.
+
+# \- Incident status management.
+
+# \- Incident history.
+
+# \- Monitoring-related incident records.
+
+#
+
+# \### Notifications and Alerts
+
+# \- Alert management.
+
+# \- Email notification integration.
+
+# \- Background notification processing.
+
+# \- Notification records and tracking.
+
+#
+
+# \### Additional Platform Features
+
+# \- Team-related functionality.
+
+# \- Reports.
+
+# \- Audit logging.
+
+# \- System health endpoint.
+
+#
+
+# \## 4. Architecture
+
+#
+
+# TraceForge follows a layered application architecture.
+
+#
+
+# 1. **Frontend Layer:** React provides the user interface.
+
+# 2. **API Layer:** FastAPI exposes versioned REST endpoints.
+
+# 3. **Service Layer:** Business logic is separated from route handlers.
+
+# 4. **Data Layer:** SQLAlchemy manages database operations.
+
+# 5. **Database Layer:** MySQL-compatible database stores application data.
+
+# 6. **Background Processing:** APScheduler and notification processing support scheduled operations.
+
+# 7. **Deployment Layer:** Docker and Nginx support containerized deployment.
+
+#
+
+# \## 5. Engineering Practices
+
+#
+
+# The project incorporates:
+
+#
+
+# \- Modular backend organization.
+
+# \- Separation of routes, services, models, and schemas.
+
+# \- Database migrations through Alembic.
+
+# \- Environment-based configuration.
+
+# \- Password hashing.
+
+# \- Token-based authentication.
+
+# \- Input validation.
+
+# \- API error handling.
+
+# \- Docker-based local development.
+
+# \- Automated backend testing.
+
+# \- Frontend linting and production builds.
+
+# \- Git-based version control.
+
+#
+
+# \## 6. Testing Status
+
+#
+
+# The following results were reported during project development:
+
+#
+
+# | Test / Check | Reported Result |
+
+# |---|---|
+
+# | Backend automated tests | 61 passed |
+
+# | Frontend lint | Successful |
+
+# | Frontend production build | Successful |
+
+# | Forgot-password workflow | 8 manual checks passed |
+
+# | Local Docker services | Backend and database reported healthy |
+
+#
+
+# The eight password recovery checks covered:
+
+#
+
+# 1. Forgot-password page.
+
+# 2. Email submission.
+
+# 3. Reset email delivery.
+
+# 4. Reset link navigation.
+
+# 5. Successful password update.
+
+# 6. Rejection of the old password.
+
+# 7. Rejection of reused reset tokens.
+
+# 8. Rejection of expired reset tokens.
+
+#
+
+# These are development results reported during testing, not a substitute for a fresh production test run.
+
+#
+
+# \## 7. Deployment Status
+
+#
+
+# The project has been deployed using Render.
+
+#
+
+# **Frontend:**
+
+# https://traceforge-frontend.onrender.com
+
+#
+
+# **Backend:**
+
+# https://traceforge-api-v10j.onrender.com
+
+#
+
+# **Health Endpoint:**
+
+# https://traceforge-api-v10j.onrender.com/api/v1/system/health
+
+#
+
+# **GitHub Repository:**
+
+# https://github.com/thrinadh2006/TraceForge
+
+#
+
+# The frontend login page was confirmed to open successfully. Backend deployment success was also reported.
+
+#
+
+# The production database is TiDB Cloud Starter, which is MySQL-compatible. Local development uses MySQL 8.4.
+
+#
+
+# \## 8. Security Considerations
+
+#
+
+# Implemented security measures include:
+
+#
+
+# \- Hashed user passwords.
+
+# \- JWT-based authentication.
+
+# \- Protected routes.
+
+# \- Password reset tokens stored as hashes.
+
+# \- Expiration and single-use reset tokens.
+
+# \- Generic forgot-password responses to reduce account enumeration.
+
+# \- Basic IP-based rate limiting on password recovery requests.
+
+# \- Environment-based configuration.
+
+#
+
+# \### Known Limitations
+
+#
+
+# The following areas remain relevant for future hardening:
+
+#
+
+# \- Password-reset rate limiting is in-memory and is not shared across multiple backend instances.
+
+# \- Password reset does not automatically revoke existing authenticated sessions.
+
+# \- Reset-token updates should be reviewed for concurrency and transaction-safety requirements.
+
+# \- Production deployment should be monitored for availability and resource constraints.
+
+# \- Render free-tier services may spin down during inactivity, affecting response time and continuous background processing.
+
+#
+
+# These limitations should be considered before using the platform for critical production workloads.
+
+#
+
+# \## 9. Operational Readiness
+
+#
+
+# The project includes Docker-based local development and deployment configuration.
+
+#
+
+# Important operational responsibilities include:
+
+#
+
+# \- Maintaining environment variables securely.
+
+# \- Monitoring backend and frontend availability.
+
+# \- Checking database connectivity.
+
+# \- Reviewing application logs.
+
+# \- Monitoring background notification processing.
+
+# \- Maintaining database backups.
+
+# \- Testing database recovery procedures.
+
+# \- Reviewing dependency and security updates.
+
+#
+
+# Refer to `docs/OPERATIONS.md` for operational instructions.
+
+#
+
+# \## 10. Final Assessment
+
+#
+
+# TraceForge demonstrates practical implementation of a full-stack monitoring platform using modern backend, frontend, database, and deployment technologies.
+
+#
+
+# The project includes authentication, monitoring, incident management, notifications, reporting, audit logging, password recovery, automated testing, and cloud deployment.
+
+#
+
+# **Overall target:** Level 3 — Professional.
+
+#
+
+# Further improvements can focus on production observability, distributed rate limiting, session revocation, concurrency hardening, and deployment reliability.

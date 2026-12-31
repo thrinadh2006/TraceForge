@@ -1,404 +1,605 @@
-﻿# TraceForge - Operations Guide
+# \# TraceForge — Operations Guide
 
-Last updated: 2026-12-28
+#
 
-This guide describes how to operate, test, back up and maintain TraceForge.
+# \## 1. Overview
 
-## 1. Architecture
+#
 
-TraceForge consists of:
+# This document explains how to configure, run, monitor, and maintain TraceForge.
 
-- React and Vite frontend.
-- Nginx reverse proxy and static frontend server.
-- FastAPI backend.
-- SQLAlchemy ORM and Alembic migrations.
-- MySQL 8.4 database.
-- APScheduler monitoring scheduler.
-- Asynchronous notification worker.
-- Automated MySQL backup service.
+#
 
-### Request flow
+# TraceForge consists of:
 
-Browser â†’ Nginx â†’ FastAPI â†’ SQLAlchemy â†’ MySQL
+#
 
-Monitoring jobs are scheduled by the backend. Alert notifications are queued in MySQL and processed asynchronously by the notification worker.
+# \- React + Vite frontend
 
-## 2. Requirements
+# \- FastAPI backend
 
-- Windows 10/11.
-- Docker Desktop with Linux containers.
-- Node.js 20 or later.
-- Python 3.12 or later.
-- PowerShell.
+# \- MySQL-compatible database
 
-## 3. Development Environment
+# \- Docker and Docker Compose
 
-### Environment configuration
+# \- Background monitoring and notification processing
 
-Create the local environment files using the supplied templates:
+# \- Nginx
 
-- Root `.env.example` â†’ `.env`
-- `backend/.env.example` â†’ `backend/.env`
+# \- Render deployment
 
-Configure unique local MySQL credentials and a JWT secret of at least 32 characters.
+#
 
-Keep actual environment files private. Never commit them to Git.
+# \## 2. Local Development Requirements
 
-### Start development services
+#
 
-From the repository root:
+# Install the following tools:
 
-```powershell
-docker compose config
-docker compose up --build -d
-docker compose ps
-```
+#
 
-### Start frontend separately
+# \- Python 3.12 or compatible project-supported version
 
-```powershell
-Set-Location frontend
-npm install
-npm run dev
-```
+# \- Node.js and npm
 
-Open:
+# \- Docker Desktop
 
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:8000
-- MySQL host port: 3307
+# \- Git
 
-Return to the repository root:
+# \- MySQL-compatible database tools (if needed)
 
-```powershell
-Set-Location ..
-```
+#
 
-### Stop development services
+# \## 3. Running the Application Locally
 
-```powershell
-docker compose down
-```
+#
 
-Do not use `docker compose down -v` unless you deliberately intend to delete persistent database and application volumes.
+# Navigate to the project directory:
 
-## 4. Production Environment
+#
 
-TraceForge has a separate production Compose configuration.
+# ```powershell
 
-Required configuration files:
+# cd TraceForge
 
-- Root `.env.production`
-- `backend/.env.production`
+# ```
 
-The root production environment contains MySQL configuration variables.
+#
 
-The backend production environment contains application configuration such as:
+# \### Start Docker Services
 
-- `JWT_SECRET_KEY`
-- `JWT_ALGORITHM`
-- `ACCESS_TOKEN_EXPIRE_MINUTES`
-- `CORS_ORIGINS`
-- `SCHEDULER_ENABLED`
-- `SMTP_HOST`
-- `SMTP_PORT`
-- `SMTP_MODE`
-- `SMTP_USERNAME`
-- `SMTP_PASSWORD`
-- `SMTP_FROM_EMAIL`
+#
 
-Use unique secrets and restrictive CORS origins appropriate to the actual frontend domain.
+# ```powershell
 
-Never publish real environment files or secret values.
+# docker compose up --build -d
 
-### Validate production configuration
+# ```
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml config
-```
+#
 
-### Start production services
+# Check running services:
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml up --build -d
-```
+#
 
-### Check service status
+# ```powershell
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml ps
-```
+# docker compose ps
 
-### View service logs
+# ```
 
-Backend:
+#
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml logs --tail 100 backend
-```
+# View backend logs:
 
-MySQL:
+#
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml logs --tail 100 mysql
-```
+# ```powershell
 
-Nginx:
+# docker compose logs -f backend
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml logs --tail 100 nginx
-```
+# ```
 
-Notification worker:
+#
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml logs --tail 100 worker
-```
+# Stop services:
 
-### Stop production services
+#
 
-```powershell
-docker compose --env-file .env.production -f .\docker-compose.production.yml down
-```
+# ```powershell
 
-Do not add `-v`. Persistent data must be preserved.
+# docker compose down
 
-## 5. Production Deployment Boundaries
+# ```
 
-The verified production-oriented Compose environment includes:
+#
 
-- MySQL 8.4.
-- FastAPI backend.
-- Nginx frontend.
-- Notification worker.
-- Internal Docker networking.
-- Container health checks.
-- Resource limits and log rotation.
-- Non-root backend and worker execution.
-- Docker capability restrictions.
-- Nginx security headers and API rate limiting.
+# \### Backend Without Docker
 
-The production Nginx service currently publishes HTTP port 80.
+#
 
-Before public internet exposure, configure:
+# Navigate to the backend directory:
 
-1. A domain name.
-2. Trusted HTTPS/TLS termination.
-3. Restrictive production CORS origins.
-4. Secure secret management.
-5. Firewall and network restrictions.
-6. Appropriate monitoring and alerting.
+#
 
-HTTPS, HSTS and public cloud deployment are not currently claimed as completed.
+# ```powershell
 
-Run only one scheduler-enabled backend instance unless distributed scheduling or leader election is implemented.
+# cd backend
 
-## 6. Database and Migrations
+# ```
 
-Production database:
+#
 
-- MySQL 8.4
-- Database: `traceforge_db`
-- Verified migration revision: `6c2a9f41d8b7`
-- Verified schema: 12 tables
+# Install dependencies:
 
-The application uses Alembic for schema migrations.
+#
 
-The backend container startup executes:
+# ```powershell
 
-```bash
-alembic upgrade head
-```
+# python -m pip install -r requirements.txt
 
-For a deliberate production migration, first create and verify a database backup.
+# ```
 
-Do not manually edit the Alembic revision table.
+#
 
-Do not downgrade production migrations without an approved recovery plan.
+# Run database migrations:
 
-## 7. Backend Testing
+#
 
-Latest reported backend test result:
+# ```powershell
 
-**61 passed.**
+# alembic upgrade head
 
-The test suite uses isolated SQLite fixtures. It does not independently certify MySQL concurrency or production locking behavior.
+# ```
 
-Run backend tests:
+#
 
-```powershell
-Set-Location backend
-python -m pytest -v
-Set-Location ..
-```
+# Start the FastAPI server using the project's configured application entry point.
 
-## 8. Frontend Testing
+#
 
-Run ESLint:
+# \### Frontend Without Docker
 
-```powershell
-Set-Location frontend
-npm run lint
-```
+#
 
-Create a production build:
+# Navigate to the frontend directory:
 
-```powershell
-npm run build
-Set-Location ..
-```
+#
 
-The final reported frontend lint and production build checks passed.
+# ```powershell
 
-## 9. MySQL Backup
+# cd frontend
 
-The helper creates timestamped SQL dumps without overwriting existing backups.
+# ```
 
-### Development database backup
+#
 
-```powershell
-python scripts\mysql_backup.py backup --container traceforge-mysql
-```
+# Install dependencies:
 
-### Production database backup
+#
 
-```powershell
-python scripts\mysql_backup.py backup --container traceforge-mysql-production
-```
+# ```powershell
 
-SQL backups contain sensitive application data. Store them securely and never commit them to source control.
+# npm install
 
-### Automated backups
+# ```
 
-The production Compose configuration includes a backup service.
+#
 
-Its configuration supports:
+# Start the development server:
 
-- Configurable backup interval.
-- Timestamped SQL dumps.
-- Retention of generated automatic backups.
-- Retry after a failed backup.
+#
 
-Default configuration:
+# ```powershell
 
-- Backup interval: 86400 seconds.
-- Retention: 30 days.
+# npm run dev
 
-Manual backup files are not automatically removed by the automatic-backup retention process.
+# ```
 
-## 10. Restore Procedure
+#
 
-The restore helper creates a separate database named:
+# Build the frontend:
 
-`traceforge_restore_YYYYMMDD_HHMMSS`
+#
 
-It refuses arbitrary target names and does not overwrite an existing database.
+# ```powershell
 
-### Development restore
+# npm run build
 
-```powershell
-python scripts\mysql_backup.py restore backups\traceforge_YYYYMMDD_HHMMSS.sql --container traceforge-mysql
-```
+# ```
 
-### Production restore
+#
 
-```powershell
-python scripts\mysql_backup.py restore backups\traceforge_YYYYMMDD_HHMMSS.sql --container traceforge-mysql-production
-```
+# \## 4. Environment Configuration
 
-After restoration, verify:
+#
 
-- Database tables.
-- Alembic migration revision.
-- Important row counts.
-- Foreign-key relationships.
-- Application data consistency.
+# Do not commit credentials, API secrets, database passwords, or SMTP passwords to GitHub.
 
-A restore operation is not a replacement for a complete disaster-recovery plan.
+#
 
-Never drop the original database during an inspection restore.
+# Configure the following variables using the project's supported environment configuration.
 
-## 11. Alerts and Notifications
+#
 
-### Alert workflow
+# \### Backend Configuration
 
-1. Create a monitor.
-2. Configure an enabled alert rule.
-3. Monitoring produces a result.
-4. The rule evaluator checks the result.
-5. A matching rule creates an alert event.
-6. Notification delivery is queued.
-7. The notification worker processes the queue.
-8. Delivery status is recorded.
+#
 
-Failure rules use configured consecutive failure conditions.
+# | Variable | Purpose |
 
-Slow-response rules require a valid response-time threshold.
+# |---|---|
 
-Duplicate suppression prevents repeated active events for the same condition.
+# | `DATABASE\_URL` | Database connection |
 
-### Email configuration
+# | `SECRET\_KEY` | JWT/application secret |
 
-Configure valid SMTP settings in the backend environment.
+# | `FRONTEND\_URL` | Frontend origin used for password-reset links |
 
-Required configuration depends on the provider:
+# | `CORS\_ORIGINS` | Allowed frontend origins |
 
-- `SMTP_HOST`
-- `SMTP_PORT`
-- `SMTP_MODE`
-- `SMTP_USERNAME`
-- `SMTP_PASSWORD`
-- `SMTP_FROM_EMAIL`
+# | SMTP configuration | Email notification delivery |
 
-Without valid SMTP configuration, the worker pauses queue consumption rather than continuously consuming retry attempts.
+#
 
-### Delivery behavior
+# Use the exact variable names expected by the backend configuration.
 
-The notification worker records delivery attempts and processing outcomes.
+#
 
-Delivery is at-least-once. If a process crashes after SMTP acceptance but before the success state is committed, duplicate delivery may occur.
+# \### Frontend Configuration
 
-A successful SMTP acceptance does not guarantee final mailbox receipt.
+#
 
-Use the Notifications interface and worker logs to investigate delivery issues.
+# | Variable | Purpose |
 
-## 12. Security Limitations
+# |---|---|
 
-The following limitations must remain visible in future development and deployment decisions:
+# | `VITE\_API\_BASE\_URL` | Backend API base URL |
 
-1. Authentication rate limiting is process-local. Multiple backend replicas require shared rate-limit storage.
-2. SSRF validation checks resolved destinations, but the HTTP connection does not pin the validated IP. DNS rebinding protection is incomplete.
-3. Content Security Policy is currently Report-Only.
-4. HTTPS and HSTS require TLS configuration.
-5. MySQL concurrency and worker-locking behavior need dedicated production-scale validation.
-6. Exactly-once email delivery is not guaranteed.
+#
 
-Do not describe these controls as fully resolved until the corresponding engineering work and verification are completed.
+# For the deployed frontend, the intended API base URL is:
 
-## 13. Release Checklist
+#
 
-- [ ] Review source changes.
-- [ ] Confirm environment files are excluded from Git.
-- [ ] Run backend tests.
-- [ ] Run frontend lint.
-- [ ] Run frontend production build.
-- [ ] Validate production Compose configuration.
-- [ ] Create and verify a database backup.
-- [ ] Confirm database migration revision.
-- [ ] Confirm all production services are healthy.
-- [ ] Verify frontend response.
-- [ ] Verify backend health endpoint.
-- [ ] Verify protected API authorization.
-- [ ] Verify Nginx security headers.
-- [ ] Verify notification worker health.
-- [ ] Review application and container logs.
-- [ ] Confirm recovery procedures.
-- [ ] Configure TLS before public exposure.
-- [ ] Review remaining security limitations.
+# ```text
 
-## 14. Operational References
+# https://traceforge-api-v10j.onrender.com/api/v1
 
-- `docs/FINAL_AUDIT.md`
-- `README.md`
+# ```
 
-TraceForge has passed its reported local production-style runtime checks. Public cloud deployment and the remaining security limitations are separate tasks.
+#
+
+# The local Vite proxy configuration is separate from the deployed frontend environment.
+
+#
+
+# \## 5. Production Deployment
+
+#
+
+# TraceForge is deployed using Render.
+
+#
+
+# \### Production URLs
+
+#
+
+# Frontend:
+
+#
+
+# https://traceforge-frontend.onrender.com
+
+#
+
+# Backend:
+
+#
+
+# https://traceforge-api-v10j.onrender.com
+
+#
+
+# Health endpoint:
+
+#
+
+# https://traceforge-api-v10j.onrender.com/api/v1/system/health
+
+#
+
+# \### Deployment Responsibilities
+
+#
+
+# 1. Configure backend environment variables.
+
+# 2. Configure the production database connection.
+
+# 3. Configure frontend API URL.
+
+# 4. Configure CORS for the frontend origin.
+
+# 5. Configure SMTP credentials if email functionality is required.
+
+# 6. Deploy backend and frontend services.
+
+# 7. Verify application availability after deployment.
+
+#
+
+# The production database uses TiDB Cloud Starter, which is MySQL-compatible.
+
+#
+
+# Local development uses MySQL 8.4.
+
+#
+
+# \## 6. Database Operations
+
+#
+
+# Alembic manages database schema changes.
+
+#
+
+# Apply migrations:
+
+#
+
+# ```powershell
+
+# cd backend
+
+# alembic upgrade head
+
+# ```
+
+#
+
+# View migration history:
+
+#
+
+# ```powershell
+
+# alembic history
+
+# ```
+
+#
+
+# Check the current migration:
+
+#
+
+# ```powershell
+
+# alembic current
+
+# ```
+
+#
+
+# Before applying migrations to production:
+
+#
+
+# \- Review the migration.
+
+# \- Back up important data.
+
+# \- Confirm database connectivity.
+
+# \- Apply the migration.
+
+# \- Verify application functionality afterward.
+
+#
+
+# \## 7. Testing and Validation
+
+#
+
+# \### Backend Tests
+
+#
+
+# From the backend directory:
+
+#
+
+# ```powershell
+
+# python -m pytest -q
+
+# ```
+
+#
+
+# \### Frontend Validation
+
+#
+
+# From the frontend directory:
+
+#
+
+# ```powershell
+
+# npm run lint
+
+# npm run build
+
+# ```
+
+#
+
+# Run these checks before committing significant changes or deploying updates.
+
+#
+
+# \## 8. Monitoring and Troubleshooting
+
+#
+
+# \### Backend Health
+
+#
+
+# Check:
+
+#
+
+# ```text
+
+# https://traceforge-api-v10j.onrender.com/api/v1/system/health
+
+# ```
+
+#
+
+# \### Common Issues
+
+#
+
+# | Problem | Recommended Check |
+
+# |---|---|
+
+# | Frontend cannot connect to backend | Verify `VITE\_API\_BASE\_URL` |
+
+# | CORS errors | Check backend `CORS\_ORIGINS` |
+
+# | Database connection failure | Verify `DATABASE\_URL` |
+
+# | Email delivery failure | Verify SMTP configuration |
+
+# | Authentication failure | Check JWT configuration and token validity |
+
+# | Migration error | Review Alembic history and database state |
+
+# | Slow first request | Check whether the Render service has spun down |
+
+#
+
+# Review backend and frontend service logs through the Render dashboard.
+
+#
+
+# \## 9. Password Recovery Operations
+
+#
+
+# The password recovery workflow uses expiring, single-use reset tokens.
+
+#
+
+# Operational considerations:
+
+#
+
+# \- Configure the correct `FRONTEND\_URL`.
+
+# \- Maintain valid SMTP settings.
+
+# \- Keep the application secret secure.
+
+# \- Never expose reset tokens in application logs.
+
+# \- Monitor email delivery failures.
+
+# \- Review rate-limiting behavior.
+
+#
+
+# Reset tokens expire after 30 minutes.
+
+#
+
+# \## 10. Backup and Recovery
+
+#
+
+# Database backups are important for preserving:
+
+#
+
+# \- User accounts
+
+# \- Monitoring configurations
+
+# \- Monitoring results
+
+# \- Incident records
+
+# \- Notifications
+
+# \- Audit information
+
+#
+
+# Maintain secure database backups and periodically verify that restoration works.
+
+#
+
+# Do not store database backup files or credentials in the public Git repository.
+
+#
+
+# \## 11. Production Limitations
+
+#
+
+# \- Render free-tier services may spin down during inactivity.
+
+# \- Continuous background processing should not be assumed on a service that may stop or restart.
+
+# \- In-memory rate limiting is not distributed across multiple instances.
+
+# \- Production database availability depends on the configured TiDB Cloud service and its limits.
+
+#
+
+# For critical workloads, evaluate dedicated hosting, persistent background workers, centralized rate limiting, monitoring, and backup automation.
+
+#
+
+# \## 12. Maintenance Checklist
+
+#
+
+# \- Review application logs.
+
+# \- Check backend health.
+
+# \- Check frontend availability.
+
+# \- Verify database connectivity.
+
+# \- Monitor email delivery.
+
+# \- Review dependency updates.
+
+# \- Apply database migrations carefully.
+
+# \- Maintain backups.
+
+# \- Run backend tests.
+
+# \- Run frontend lint and build checks.
+
+# \- Review security-sensitive configuration.
+
+#
+
+# \---
+
+#
+
+# **TraceForge Operations Guide**
+
+# Last Updated: 31 December 2026

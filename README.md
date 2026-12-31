@@ -1,1539 +1,961 @@
-﻿# TraceForge
+# \# TraceForge
 
+#
 
+# \### API Monitoring \& Incident Intelligence Platform
 
-### API Monitoring & Incident Intelligence Platform
+#
 
+# **Monitor APIs. Detect failures. Understand performance. Stay informed.**
 
+#
 
-**Monitor APIs. Detect failures. Understand performance. Stay informed.**
+# TraceForge is a full-stack API monitoring and incident intelligence platform designed to monitor endpoint availability, identify failures, analyze performance, manage incidents, and deliver notifications through a centralized dashboard.
 
+#
 
+# Built using React, FastAPI, MySQL-compatible TiDB Cloud, Docker, and Nginx, TraceForge combines API monitoring, operational visibility, analytics, and incident management in one platform.
 
-TraceForge is a full-stack API monitoring and incident intelligence platform designed to monitor endpoint availability, identify failures, analyze performance, manage incidents, and deliver notifications through a centralized dashboard.
+#
 
+# \## Live Deployment
 
+#
 
-Built with React, FastAPI, MySQL, Docker, and Nginx, TraceForge brings API monitoring, operational visibility, and incident management together in one platform.
+# | Component | URL |
 
+# |---|---|
 
+# | Frontend | https://traceforge-frontend.onrender.com |
 
----
+# | Backend API | https://traceforge-api-v10j.onrender.com |
 
+# | Backend Health | https://traceforge-api-v10j.onrender.com/api/v1/system/health |
 
+# | GitHub Repository | https://github.com/thrinadh2006/TraceForge |
 
-## Table of Contents
+#
 
+# **Deployment:** Render
 
+# **Production Database:** TiDB Cloud Starter
 
-1\. \[Core Features](#core-features)
+# **Local Database:** MySQL 8.4
 
-2\. \[Architecture](#architecture)
+#
 
-3\. \[Technology Stack](#technology-stack)
+# \## Core Features
 
-4\. \[Project Structure](#project-structure)
+#
 
-5\. \[Getting Started](#getting-started)
+# \### 1. API Monitoring
 
-6\. \[Production-Oriented Docker Setup](#production-oriented-docker-setup)
+# \- Create, update, and manage API monitors.
 
-7\. \[Environment Configuration](#environment-configuration)
+# \- Configure monitoring intervals.
 
-8\. \[Database and Migrations](#database-and-migrations)
+# \- Perform scheduled and manual health checks.
 
-9\. \[Testing and Verification](#testing-and-verification)
+# \- Track HTTP response status codes.
 
-10\. \[Security Considerations](#security-considerations)
+# \- Measure response times.
 
-11\. \[Backup and Recovery](#backup-and-recovery)
+# \- Record monitoring results.
 
-12\. \[Documentation](#documentation)
+# \- View monitor-specific history.
 
-13\. \[Known Limitations](#known-limitations)
+# \- Track endpoint availability.
 
-14\. \[Project Status](#project-status)
+#
 
-15\. \[License](#license)
+# \### 2. Incident Intelligence
 
+# \- Identify monitoring failures.
 
+# \- Maintain incident records.
 
----
+# \- Track incident lifecycle information.
 
+# \- Acknowledge and resolve incidents.
 
+# \- Review incident history.
 
-## Core Features
+# \- Associate incidents with monitored endpoints.
 
+#
 
+# \### 3. Alert Management
 
-### 1. API Monitoring
+# \- Configure alert rules.
 
+# \- Manage alert conditions.
 
+# \- Track alert events.
 
-- Create, update, and manage API monitors.
+# \- Review alert history.
 
-- Configure monitoring intervals.
+# \- Support incident-related alert workflows.
 
-- Perform scheduled and manual health checks.
+#
 
-- Track HTTP response status codes.
+# \### 4. Notification System
 
-- Measure response times.
+# \- SMTP-based email integration.
 
-- Record monitoring results.
+# \- Notification delivery tracking.
 
-- View monitor-specific history.
+# \- Background notification processing.
 
-- Track endpoint availability.
+# \- Retry handling.
 
+# \- Delivery uniqueness protection.
 
+#
 
-### 2. Incident Intelligence
+# \### 5. Authentication and Account Security
 
+# \- User registration and login.
 
+# \- JWT-based authentication.
 
-- Identify monitoring failures.
+# \- Password hashing.
 
-- Maintain incident records.
+# \- Role-based authorization.
 
-- Track incident lifecycle information.
+# \- Forgot Password functionality.
 
-- Review incident history.
+# \- Secure password reset using time-limited tokens.
 
-- Associate incidents with monitored endpoints.
+# \- Single-use password reset tokens.
 
+#
 
+# \### 6. Analytics and Reporting
 
-### 3. Alert Management
+# \- Monitoring performance analytics.
 
+# \- Response-time analysis.
 
+# \- Availability insights.
 
-- Configure alert rules.
+# \- Incident analytics.
 
-- Manage alert conditions.
+# \- Dashboard visualizations.
 
-- Track alert events.
+# \- CSV report support.
 
-- Review alert history.
+# \- Browser-based print-to-PDF reporting.
 
-- Support incident-related alert workflows.
+#
 
+# \### 7. Administration and Collaboration
 
+# \- Platform administration.
 
-### 4. Notification System
+# \- Team management.
 
+# \- Team membership management.
 
+# \- Audit log records.
 
-- SMTP-based notification integration.
+# \- Administrative dashboard.
 
-- Notification delivery tracking.
+#
 
-- Notification worker service.
+# \### 8. Infrastructure and Operations
 
-- Delivery uniqueness protection.
+# \- Docker-based development environment.
 
-- Background notification processing.
+# \- Production-oriented Docker Compose configuration.
 
+# \- MySQL database support.
 
+# \- Nginx reverse proxy.
 
-### 5. Analytics and Reporting
+# \- Background notification worker.
 
+# \- Database backup and recovery utilities.
 
+# \- Health checks and container resource limits.
 
-- Monitoring performance analytics.
+#
 
-- Response-time analysis.
+# \## Architecture
 
-- Availability insights.
+#
 
-- Incident analytics.
+# TraceForge uses a layered full-stack architecture.
 
-- Historical monitoring information.
+#
 
-- Dashboard visualizations.
+# ```text
 
-- CSV report support.
+# &#x20;                  USER
 
-- Browser-based print-to-PDF reporting.
+# &#x20;                    |
 
+# &#x20;                    v
 
+# &#x20;             React Frontend
 
-### 6. Administration and Collaboration
+# &#x20;              Vite + Router
 
+# &#x20;                    |
 
+# &#x20;                    v
 
-- User authentication.
+# &#x20;             FastAPI Backend
 
-- Role-based access controls.
+# &#x20;                    |
 
-- Platform administration.
+# &#x20;                    v
 
-- Team management.
+# &#x20;              SQLAlchemy ORM
 
-- Team membership management.
+# &#x20;                    |
 
-- Audit log records.
+# &#x20;                    v
 
-- Administrative dashboard.
+# &#x20;            TiDB Cloud / MySQL
 
+# &#x20;                    |
 
+# &#x20;         +----------+----------+
 
-### 7. Infrastructure and Operations
+# &#x20;         |                     |
 
+# &#x20;         v                     v
 
+# &#x20;   Monitoring Jobs       Application Data
 
-- Docker-based development environment.
+# &#x20;         |
 
-- Separate production-oriented Compose configuration.
+# &#x20;         v
 
-- MySQL 8.4 database.
+# &#x20;  Monitoring Results
 
-- Nginx reverse proxy.
+# &#x20;         |
 
-- Background notification worker.
+# &#x20;         v
 
-- Automated database backups.
+# &#x20;   Alert Processing
 
-- Database recovery workflow.
+# &#x20;         |
 
-- Health checks for production services.
+# &#x20;         v
 
-- Container resource limits.
+# &#x20;   Notification Queue
 
-- Restart policies.
+# &#x20;         |
 
+# &#x20;         v
 
+# &#x20;  Notification Worker
 
----
+# &#x20;         |
 
+# &#x20;         v
 
+# &#x20;        SMTP
 
-## Architecture
+# ```
 
+#
 
+# \### Main Components
 
-TraceForge follows a layered architecture.
+#
 
+# | Component | Responsibility |
 
+# |---|---|
 
-```text
+# | React | Frontend interface |
 
-                  USER
+# | Vite | Frontend build tooling |
 
-                    |
+# | FastAPI | Backend API and business logic |
 
-                    v
+# | SQLAlchemy | Database ORM |
 
-             React Frontend
+# | TiDB Cloud | Production database |
 
-              Vite + Router
+# | MySQL | Local development database |
 
-                    |
+# | Alembic | Database migrations |
 
-                    v
+# | APScheduler | Scheduled monitoring |
 
-              Nginx Server
+# | Notification Worker | Background email processing |
 
-                    |
+# | SMTP | Email integration |
 
-          +---------+---------+
+# | Docker Compose | Service orchestration |
 
-          |                   |
+# | Nginx | Static file serving and reverse proxy |
 
-          v                   v
+#
 
-      Frontend             FastAPI
+# \## Technology Stack
 
-      Static Files         Backend
+#
 
-                              |
+# | Category | Technologies |
 
-                              v
+# |---|---|
 
-                       SQLAlchemy ORM
+# | Frontend | React, JavaScript |
 
-                              |
+# | Build Tool | Vite |
 
-                              v
+# | Routing | React Router |
 
-                         MySQL 8.4
+# | Charts | Recharts |
 
-                              |
+# | Icons | Lucide React |
 
-                 +------------+------------+
+# | Backend | Python, FastAPI |
 
-                 |                         |
+# | ORM | SQLAlchemy |
 
-                 v                         v
+# | Validation | Pydantic |
 
-           Monitoring                 Application
+# | Authentication | JWT |
 
-           Scheduler                  Data
+# | HTTP Client | HTTPX |
 
-                 |
+# | Scheduling | APScheduler |
 
-                 v
+# | Database | MySQL 8.4, TiDB Cloud |
 
-          Monitoring Results
+# | Migrations | Alembic |
 
-                 |
+# | Testing | Pytest, FastAPI TestClient |
 
-                 v
+# | Web Server | Nginx |
 
-           Alert Processing
+# | Containers | Docker |
 
-                 |
+# | Orchestration | Docker Compose |
 
-                 v
+# | Deployment | Render |
 
-          Alert Event Queue
+#
 
-                 |
+# \## Project Structure
 
-                 v
+#
 
-        Notification Worker
+# ```text
 
-                 |
+# TraceForge/
 
-                 v
+# |
 
-                SMTP
+# |-- backend/
 
-```
+# |   |-- app/
 
+# |   |-- tests/
 
+# |   |-- requirements.txt
 
-### Main Components
+# |   |-- Dockerfile
 
+# |   |-- .env.example
 
+# |   |-- .env.production.example
 
-| Component | Responsibility |
+# |
 
-|---|---|
+# |-- frontend/
 
-| React Frontend | User interface and dashboard |
+# |   |-- src/
 
-| Vite | Frontend development and build tooling |
+# |   |-- public/
 
-| Nginx | Static file serving and reverse proxy |
+# |   |-- package.json
 
-| FastAPI | Backend API and business logic |
+# |   |-- vite.config.js
 
-| SQLAlchemy | Database ORM |
+# |
 
-| MySQL | Persistent application storage |
+# |-- docs/
 
-| APScheduler | Scheduled monitoring jobs |
+# |   |-- FINAL\_AUDIT.md
 
-| Notification Worker | Background notification processing |
+# |   |-- OPERATIONS.md
 
-| SMTP | Email notification integration |
+# |
 
-| Docker Compose | Multi-service orchestration |
+# |-- scripts/
 
+# |   |-- mysql\_backup.py
 
+# |
 
----
+# |-- backups/
 
+# |
 
+# |-- docker-compose.yml
 
-## Technology Stack
+# |-- docker-compose.production.yml
 
+# |-- render.yaml
 
+# |-- .env.example
 
-| Category | Technologies |
+# |-- .gitignore
 
-|---|---|
+# |-- README.md
 
-| Frontend | React |
+# |-- PROJECT\_PROGRESS.md
 
-| Build Tool | Vite |
+# ```
 
-| Language | JavaScript |
+#
 
-| Routing | React Router |
+# \## Getting Started
 
-| Charts | Recharts |
+#
 
-| Icons | Lucide React |
+# \### Prerequisites
 
-| Backend | Python, FastAPI |
+#
 
-| ORM | SQLAlchemy |
+# Install:
 
-| Validation | Pydantic |
+#
 
-| Authentication | JWT |
+# \- Git
 
-| HTTP Client | HTTPX |
+# \- Docker Desktop
 
-| Scheduling | APScheduler |
+# \- Docker Compose
 
-| Database | MySQL 8.4 |
+# \- Node.js and npm
 
-| Database Migrations | Alembic |
+# \- Python
 
-| Testing | Pytest, FastAPI TestClient |
+#
 
-| Web Server | Nginx |
+# \### 1. Clone the Repository
 
-| Containers | Docker |
+#
 
-| Orchestration | Docker Compose |
+# ```bash
 
+# git clone https://github.com/thrinadh2006/TraceForge.git
 
+# cd TraceForge
 
----
+# ```
 
+#
 
+# \### 2. Configure Environment Files
 
-## Project Structure
+#
 
+# From the project root:
 
+#
 
-```text
+# ```powershell
 
-TraceForge/
+# if (!(Test-Path .env)) {
 
-|
+# &#x20;   Copy-Item .env.example .env
 
-|-- backend/
+# }
 
-|   |-- app/
+#
 
-|   |-- tests/
+# if (!(Test-Path backend\.env)) {
 
-|   |-- requirements.txt
+# &#x20;   Copy-Item backend\.env.example backend\.env
 
-|   |-- Dockerfile
+# }
 
-|   |-- .env.example
+# ```
 
-|   |-- .env.production.example
+#
 
-|   |
+# Configure your local database credentials and application settings.
 
-|-- frontend/
+#
 
-|   |-- src/
+# Use a unique JWT secret of at least 32 characters.
 
-|   |-- public/
+#
 
-|   |-- package.json
+# Never commit actual environment files or credentials.
 
-|   |-- vite.config.js
+#
 
-|   |
+# \### 3. Start Backend Services
 
-|-- docs/
+#
 
-|   |-- FINAL_AUDIT.md
+# ```powershell
 
-|   |-- OPERATIONS.md
+# docker compose up --build -d
 
-|
+# ```
 
-|-- scripts/
+#
 
-|   |-- mysql_backup.py
+# Check service status:
 
-|
+#
 
-|-- backups/
+# ```powershell
 
-|
+# docker compose ps
 
-|-- docker-compose.yml
+# ```
 
-|-- docker-compose.production.yml
+#
 
-|-- .env.example
+# View backend logs:
 
-|-- .gitignore
+#
 
-|-- README.md
+# ```powershell
 
-```
+# docker compose logs backend
 
+# ```
 
+#
 
-The structure above highlights the main project components. Additional application modules, configuration files, and supporting resources are maintained within their respective directories.
+# \### 4. Start Frontend Separately
 
+#
 
+# ```powershell
 
----
+# cd frontend
 
+# npm install
 
+# npm run dev
 
-## Getting Started
+# ```
 
+#
 
+# Open the Vite URL displayed in the terminal.
 
-### Prerequisites
+#
 
+# \## Production Deployment
 
+#
 
-Install the following:
+# TraceForge is deployed using Render.
 
+#
 
+# \### Frontend
 
-- Git
+# \- Render Static Site.
 
-- Docker Desktop
+# \- React and Vite production build.
 
-- Docker Compose
+# \- Environment variable: `VITE\_API\_BASE\_URL`.
 
-- Node.js and npm
+#
 
+# \### Backend
 
+# \- Render Docker Web Service.
 
-Docker Desktop should be running before starting the application.
+# \- FastAPI application.
 
+# \- Health check endpoint: `/api/v1/system/health`.
 
+#
 
-### 1. Clone the Repository
+# \### Database
 
+# \- TiDB Cloud Starter.
 
+# \- MySQL-compatible database.
 
-```bash
+# \- TLS certificate verification configured.
 
-git clone <YOUR_REPOSITORY_URL>
+#
 
-```
+# \### Important Environment Variables
 
+#
 
+# | Variable | Purpose |
 
-Navigate into the project:
+# |---|---|
 
+# | DB\_USER | Database username |
 
+# | DB\_PASSWORD | Database password |
 
-```bash
+# | DB\_HOST | Database hostname |
 
-cd TraceForge
+# | DB\_PORT | Database port |
 
-```
+# | DB\_NAME | Database name |
 
+# | JWT\_SECRET\_KEY | JWT signing secret |
 
+# | JWT\_ALGORITHM | JWT algorithm |
 
-Replace `<YOUR_REPOSITORY_URL>` with your GitHub repository URL.
+# | ACCESS\_TOKEN\_EXPIRE\_MINUTES | Token expiration |
 
+# | CORS\_ORIGINS | Allowed frontend origin |
 
+# | SCHEDULER\_ENABLED | Monitoring scheduler control |
 
-### 2. Configure Environment Files
+# | FRONTEND\_URL | Frontend URL used for password reset links |
 
+#
 
+# Configure actual values securely in the deployment environment. Never publish secrets.
 
-Create local environment files from the templates only when the destination files do not already exist.
+#
 
+# \## Database and Migrations
 
+#
 
-From the project root, run:
+# TraceForge uses:
 
+#
 
+# \- MySQL 8.4 for local development.
 
-```powershell
+# \- TiDB Cloud Starter for production.
 
-if (!(Test-Path .env)) {
+# \- Alembic for database schema migrations.
 
-    Copy-Item .env.example .env
+#
 
-}
+# The database supports application data such as:
 
+#
 
+# \- Users.
 
-if (!(Test-Path backend\.env)) {
+# \- Monitors.
 
-    Copy-Item backend\.env.example backend\.env
+# \- Monitoring results.
 
-}
+# \- Incidents.
 
-```
+# \- Alert rules.
 
+# \- Alert events.
 
+# \- Notification deliveries.
 
-Configure the required local settings:
+# \- Teams.
 
+# \- Team memberships.
 
+# \- Audit logs.
 
-- MySQL credentials.
+# \- Revoked tokens.
 
-- Database connection settings.
+# \- Password reset tokens.
 
-- A unique JWT secret of at least 32 characters.
+#
 
-- Appropriate application settings.
+# Inspect the current migration revision:
 
+#
 
+# ```powershell
 
-Keep actual environment files private.
+# docker compose exec backend alembic current
 
+# ```
 
+#
 
-**Never commit real passwords, database credentials, JWT secrets, or other sensitive configuration values.**
+# Inspect migration history:
 
+#
 
+# ```powershell
 
-### 3. Start Backend Services
+# docker compose exec backend alembic history
 
+# ```
 
+#
 
-From the project root:
+# \## Testing and Verification
 
+#
 
+# \### Backend Testing
 
-```powershell
+#
 
-docker compose up --build -d
+# Latest reported backend test result:
 
-```
+#
 
+# ```text
 
+# 61 passed
 
-Check service status:
+# ```
 
+#
 
+# Run tests:
 
-```powershell
+#
 
-docker compose ps
+# ```powershell
 
-```
+# docker compose exec backend pytest -v
 
+# ```
 
+#
 
-View backend logs:
+# Coverage includes authentication, authorization, monitoring, incidents, alerts, notifications, ownership validation, and security-related functionality.
 
+#
 
+# The test suite uses isolated SQLite fixtures. It does not constitute complete production MySQL concurrency certification.
 
-```powershell
+#
 
-docker compose logs backend
+# \### Frontend Verification
 
-```
+#
 
+# Run ESLint:
 
+#
 
-### 4. Start the Frontend
+# ```powershell
 
+# cd frontend
 
+# npm run lint
 
-If you want to run the frontend separately during development:
+# ```
 
+#
 
+# Create a production build:
 
-Navigate to the frontend directory:
+#
 
+# ```powershell
 
+# npm run build
 
-```powershell
+# ```
 
-cd frontend
+#
 
-```
+# \### Password Recovery Verification
 
+#
 
+# The password recovery workflow was manually tested:
 
-Install dependencies:
+#
 
+# 1. Forgot Password page.
 
+# 2. Email submission.
 
-```powershell
+# 3. Reset email delivery.
 
-npm install
+# 4. Reset link navigation.
 
-```
+# 5. New password saved.
 
+# 6. Old password rejected.
 
+# 7. Reset token reuse rejected.
 
-Start the development server:
+# 8. Expired token rejected.
 
+#
 
+# \## Security Considerations
 
-```powershell
+#
 
-npm run dev
+# Implemented security controls include:
 
-```
+#
 
+# \- JWT-based authentication.
 
+# \- Password hashing.
 
-### 5. Access the Application
+# \- Token expiration and revocation.
 
+# \- Role-based authorization.
 
+# \- Input validation.
 
-Open the frontend URL displayed by Vite in your browser.
+# \- Authentication rate limiting.
 
+# \- SSRF destination validation.
 
+# \- Redirect destination validation.
 
-For the production-oriented Nginx deployment, the application is served through the configured HTTP endpoint.
+# \- Nginx rate limiting.
 
+# \- Docker non-root execution.
 
+# \- Container capability restrictions.
 
----
+# \- Security response headers.
 
+# \- Restricted API documentation endpoints.
 
+#
 
-## Production-Oriented Docker Setup
+# \### Known Security Limitations
 
+#
 
+# 1. Authentication rate limiting is process-local.
 
-TraceForge includes a separate production Compose configuration.
+# 2. DNS pinning is not implemented, so DNS rebinding protection is incomplete.
 
+# 3. Content Security Policy remains in Report-Only mode.
 
+# 4. Full MySQL production concurrency validation remains outstanding.
 
-### 1. Create Production Environment Files
+# 5. Exactly-once email delivery is not guaranteed.
 
+# 6. Production TLS and HSTS require appropriate configuration.
 
+#
 
-Create the production environment files only if they do not already exist.
+# These limitations should be considered before scaling the application.
 
+#
 
+# \## Backup and Recovery
 
-Run these commands from the project root:
+#
 
+# TraceForge includes a MySQL backup utility supporting timestamped backups and restoration into a separate database.
 
+#
 
-```powershell
+# Create a development backup:
 
-if (!(Test-Path .env.production)) {
+#
 
-    Copy-Item .env.example .env.production
+# ```powershell
 
-}
+# python scripts\\mysql\_backup.py backup --container traceforge-mysql
 
+# ```
 
+#
 
-if (!(Test-Path backend\.env.production)) {
+# Restore a backup into a separate database:
 
-    Copy-Item backend\.env.production.example backend\.env.production
+#
 
-}
+# ```powershell
 
-```
+# python scripts\\mysql\_backup.py restore <backup-file.sql> --container traceforge-mysql
 
+# ```
 
+#
 
-Required files:
+# Never commit database backups or sensitive application data to GitHub.
 
+#
 
+# \## Documentation
 
-- `.env.production`
+#
 
-- `backend/.env.production`
+# | Document | Description |
 
+# |---|---|
 
+# | `docs/OPERATIONS.md` | Operational procedures, testing, backup and recovery |
 
-Edit the files and configure secure production values.
+# | `docs/FINAL\_AUDIT.md` | Engineering, reliability and security audit |
 
+# | `PROJECT\_PROGRESS.md` | Development progress and verification history |
 
+#
 
-Important configuration requirements:
+# \## Project Status
 
+#
 
+# | Phase | Status |
 
-- Use strong, unique database passwords.
+# |---|---|
 
-- Use a unique JWT secret.
+# | Core application development | Completed |
 
-- Configure the correct database username.
+# | Frontend implementation | Completed |
 
-- Configure the correct database name.
+# | Backend API development | Completed |
 
-- Set appropriate CORS origins.
+# | Database integration | Completed |
 
-- Configure SMTP settings if email delivery is required.
+# | Authentication and authorization | Completed |
 
+# | Password recovery | Completed |
 
+# | Monitoring and incident workflows | Completed |
 
-**Important:** Never overwrite existing production environment files with example templates. Never commit actual environment files or secrets to Git.
+# | Analytics and reporting | Completed |
 
+# | Docker configuration | Completed |
 
+# | Backend testing | 61 tests passed (reported) |
 
-### 2. Validate Configuration
+# | Frontend lint and build | Passed (reported) |
 
+# | Render deployment | Deployed |
 
+# | Production database integration | TiDB Cloud |
 
-```powershell
+# | Professional documentation | Final review |
 
-docker compose --env-file .env.production -f .\docker-compose.production.yml config
+#
 
-```
+# TraceForge is a production-oriented engineering project with documented limitations. Deployment does not imply independent production certification or completion of every scalability and security requirement.
 
+#
 
+# \## License
 
-Review the configuration before starting the services.
+#
 
+# No license has been added yet.
 
+#
 
-### 3. Build and Start
+# A license should be selected before granting others permission to reuse, modify, or distribute this project.
 
+#
 
+# \---
 
-```powershell
+#
 
-docker compose --env-file .env.production -f .\docker-compose.production.yml up --build -d
-
-```
-
-
-
-### 4. Check Service Health
-
-
-
-```powershell
-
-docker compose --env-file .env.production -f .\docker-compose.production.yml ps
-
-```
-
-
-
-View production logs:
-
-
-
-```powershell
-
-docker compose --env-file .env.production -f .\docker-compose.production.yml logs
-
-```
-
-
-
-The production-oriented stack includes:
-
-
-
-- MySQL database.
-
-- FastAPI backend.
-
-- Nginx frontend.
-
-- Notification worker.
-
-- Automated backup service.
-
-
-
-### Deployment Note
-
-
-
-The verified Nginx configuration currently publishes HTTP port 80.
-
-
-
-Configure trusted TLS termination before exposing the application publicly.
-
-
-
-Public cloud deployment is not claimed as completed.
-
-
-
----
-
-
-
-## Environment Configuration
-
-
-
-TraceForge separates application configuration from source code through environment files.
-
-
-
-### Root Configuration
-
-
-
-The root environment configuration contains database-related settings.
-
-
-
-| Variable | Purpose |
-
-|---|---|
-
-| MYSQL_ROOT_PASSWORD | MySQL root password |
-
-| MYSQL_DATABASE | Application database |
-
-| MYSQL_USER | Application database user |
-
-| MYSQL_PASSWORD | Application database password |
-
-
-
-### Backend Configuration
-
-
-
-The backend production environment supports the following settings:
-
-
-
-| Variable | Purpose |
-
-|---|---|
-
-| JWT_SECRET_KEY | JWT signing secret |
-
-| JWT_ALGORITHM | JWT signing algorithm |
-
-| ACCESS_TOKEN_EXPIRE_MINUTES | Token expiration duration |
-
-| CORS_ORIGINS | Allowed frontend origins |
-
-| SCHEDULER_ENABLED | Monitoring scheduler control |
-
-| SMTP_HOST | SMTP server |
-
-| SMTP_PORT | SMTP port |
-
-| SMTP_MODE | SMTP security mode |
-
-| SMTP_USERNAME | SMTP authentication username |
-
-| SMTP_PASSWORD | SMTP authentication password |
-
-| SMTP_FROM_EMAIL | Sender email address |
-
-
-
-Actual values should be configured privately.
-
-
-
-Do not publish environment files containing real credentials.
-
-
-
----
-
-
-
-## Database and Migrations
-
-
-
-TraceForge uses MySQL 8.4 for persistent application data.
-
-
-
-Alembic manages database schema migrations.
-
-
-
-The database schema includes tables for:
-
-
-
-- Users.
-
-- Monitors.
-
-- Monitoring results.
-
-- Incidents.
-
-- Alert rules.
-
-- Alert events.
-
-- Notification deliveries.
-
-- Teams.
-
-- Team memberships.
-
-- Audit logs.
-
-- Revoked tokens.
-
-- Migration version tracking.
-
-
-
-### Migration Commands
-
-
-
-The backend container applies migrations during startup.
-
-
-
-To inspect the current migration revision:
-
-
-
-```powershell
-
-docker compose exec backend alembic current
-
-```
-
-
-
-To inspect migration history:
-
-
-
-```powershell
-
-docker compose exec backend alembic history
-
-```
-
-
-
-Avoid manually modifying production database schemas.
-
-
-
-Always take a database backup before performing production migration or recovery operations.
-
-
-
----
-
-
-
-## Testing and Verification
-
-
-
-TraceForge underwent backend testing, frontend verification, database checks, Docker health checks, and security reviews.
-
-
-
-### Backend Testing
-
-
-
-The backend test suite completed successfully.
-
-
-
-**Latest verified result:**
-
-
-
-```text
-
-61 passed
-
-```
-
-
-
-Run the backend tests:
-
-
-
-```powershell
-
-docker compose exec backend sh -c "PYTHONDONTWRITEBYTECODE=1 pytest -v -p no:cacheprovider"
-
-```
-
-
-
-The test coverage includes:
-
-
-
-- Authentication.
-
-- Authorization.
-
-- Rate limiting.
-
-- Monitor operations.
-
-- Ownership validation.
-
-- Team and administrative permissions.
-
-- Reporting permissions.
-
-- Incident workflows.
-
-- Alert processing.
-
-- Notification delivery uniqueness.
-
-- SSRF protections.
-
-- SMTP configuration.
-
-
-
-The test suite uses isolated test fixtures. It does not constitute a full MySQL production concurrency certification.
-
-
-
-### Frontend Verification
-
-
-
-The frontend passed ESLint validation and the Vite production build.
-
-
-
-Run lint:
-
-
-
-```powershell
-
-cd frontend
-
-npm run lint
-
-```
-
-
-
-Run the production build:
-
-
-
-```powershell
-
-npm run build
-
-```
-
-
-
-The application underwent manual verification of its main modules:
-
-
-
-1\. Login.
-
-2\. Register.
-
-3\. Dashboard.
-
-4\. Monitors.
-
-5\. Monitor Details.
-
-6\. History.
-
-7\. Analytics.
-
-8\. Availability.
-
-9\. Incidents.
-
-10\. Alerts.
-
-11\. Notifications.
-
-12\. Teams.
-
-13\. Reports.
-
-14\. Admin Dashboard.
-
-15\. Audit Logs.
-
-
-
-Additional checks included navigation, responsive layouts, route refreshes, browser history navigation, and frontend asset loading.
-
-
-
-### Production Runtime
-
-
-
-The production-oriented Docker stack was verified.
-
-
-
-The following services reached healthy status:
-
-
-
-- Backend.
-
-- MySQL.
-
-- Nginx.
-
-- Notification Worker.
-
-
-
-Additional checks included:
-
-
-
-- Frontend HTTP response.
-
-- Backend health endpoint.
-
-- Protected API authentication response.
-
-- Frontend JavaScript and CSS asset delivery.
-
-- Nginx security headers.
-
-- Restricted API documentation endpoints.
-
-
-
-These results describe the tested project configuration, not a public internet deployment.
-
-
-
----
-
-
-
-## Security Considerations
-
-
-
-Security controls implemented and reviewed include:
-
-
-
-### Authentication
-
-
-
-- JWT-based authentication.
-
-- Token expiration validation.
-
-- Token revocation.
-
-- Password hashing.
-
-- Active-user validation.
-
-- Role-based authorization.
-
-
-
-### API Security
-
-
-
-- Authentication and authorization checks.
-
-- Request rate limiting.
-
-- Input validation.
-
-- Generic error responses.
-
-- SSRF destination validation.
-
-- Redirect destination validation.
-
-
-
-### Docker Security
-
-
-
-- Non-root backend container execution.
-
-- Dedicated application user.
-
-- Dropped Linux capabilities.
-
-- No-new-privileges configuration.
-
-- Container resource limits.
-
-- Health checks.
-
-- Restart policies.
-
-
-
-### Nginx Security
-
-
-
-The verified Nginx configuration includes:
-
-
-
-- Rate limiting.
-
-- Restricted API documentation endpoints.
-
-- Request body size limits.
-
-- Proxy timeouts.
-
-- Security response headers.
-
-- Server token hiding.
-
-
-
-Configured security headers include:
-
-
-
-- `X-Content-Type-Options`
-
-- `X-Frame-Options`
-
-- `Referrer-Policy`
-
-- `Permissions-Policy`
-
-- `Content-Security-Policy-Report-Only`
-
-
-
-The Content Security Policy is currently report-only, not enforced.
-
-
-
----
-
-
-
-## Known Limitations
-
-
-
-TraceForge has undergone significant hardening, but the following limitations remain documented.
-
-
-
-1\. **HTTPS and HSTS:** TLS configuration is required before public exposure.
-
-
-
-2\. **CSP enforcement:** Content Security Policy remains in report-only mode.
-
-
-
-3\. **Rate limiting:** Authentication and registration limiting is process-local. A shared limiter is required for multi-instance scaling.
-
-
-
-4\. **SSRF DNS protection:** DNS resolution is validated, but DNS pinning to the actual HTTP connection is not implemented. DNS rebinding protection is therefore incomplete.
-
-
-
-5\. **Scheduler scaling:** Only one scheduler-enabled backend replica should run.
-
-
-
-6\. **Database concurrency:** Full MySQL production concurrency and worker-locking certification has not been completed.
-
-
-
-7\. **Production SMTP:** Production email delivery has not been independently verified.
-
-
-
-8\. **Public deployment:** A public cloud deployment is not claimed as completed.
-
-
-
-9\. **CORS:** Configure the actual trusted frontend origin before public deployment.
-
-
-
-10\. **Token cleanup:** Expired revoked-token cleanup does not currently have an independent periodic cleanup process.
-
-
-
-These limitations should be addressed before scaling or exposing the application to public production traffic.
-
-
-
----
-
-
-
-## Backup and Recovery
-
-
-
-TraceForge includes a MySQL backup utility.
-
-
-
-The utility supports:
-
-
-
-- Database backup.
-
-- Timestamped SQL dump files.
-
-- Backup restoration into an isolated database.
-
-- Protection against overwriting an existing restore database.
-
-
-
-### Create a Development Backup
-
-
-
-From the project root:
-
-
-
-```powershell
-
-python scripts\mysql_backup.py backup --container traceforge-mysql
-
-```
-
-
-
-### Create a Production Backup
-
-
-
-```powershell
-
-python scripts\mysql_backup.py backup --container traceforge-mysql-production
-
-```
-
-
-
-### Restore a Backup
-
-
-
-The restore utility creates a separate restore database rather than directly overwriting the production database.
-
-
-
-Example:
-
-
-
-```powershell
-
-python scripts\mysql_backup.py restore <backup-file.sql> --container traceforge-mysql
-
-```
-
-
-
-For production, use the appropriate production container name.
-
-
-
-Review the operations guide before carrying out recovery procedures.
-
-
-
-**Important:** Never commit SQL backups or database dumps to GitHub.
-
-
-
----
-
-
-
-## Documentation
-
-
-
-Additional project documentation is available in the `docs` directory.
-
-
-
-| Document | Description |
-
-|---|---|
-
-| `docs/OPERATIONS.md` | Operational procedures, testing, backup and recovery |
-
-| `docs/FINAL_AUDIT.md` | Final engineering, reliability and security audit |
-
-
-
-These documents provide additional implementation and operational details.
-
-
-
----
-
-
-
-## Project Status
-
-
-
-TraceForge has completed its major engineering and hardening phases.
-
-
-
-| Phase | Status |
-
-|---|---|
-
-| Core application development | Completed |
-
-| Frontend implementation | Completed |
-
-| Backend API development | Completed |
-
-| Database integration | Completed |
-
-| Authentication and authorization | Completed |
-
-| Monitoring and incident workflows | Completed |
-
-| Analytics and reporting | Completed |
-
-| Docker security hardening | Completed |
-
-| Production configuration hardening | Completed |
-
-| Reliability and security testing | Completed |
-
-| Professional documentation | Completed / Final review |
-
-
-
-The project is a production-oriented application with documented limitations. It should not be interpreted as a certified or publicly deployed production service.
-
-
-
----
-
-
-
-## License
-
-
-
-No license has been added yet.
-
-
-
-A license should be selected and included before granting others permission to reuse, modify, or distribute this project.
-
-
-
----
-
-
-
-**TraceForge — Monitor APIs. Detect failures. Understand performance. Stay informed.**
+# **TraceForge — Monitor APIs. Detect failures. Understand performance. Stay informed.**

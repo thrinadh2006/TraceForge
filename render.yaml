@@ -54,6 +54,9 @@ services:
       - key: SCHEDULER_ENABLED
         value: "true"
 
+      - key: FRONTEND_URL
+        value: https://traceforge-frontend.onrender.com
+
       - key: CORS_ORIGINS
         value: https://traceforge-frontend.onrender.com
 
@@ -69,7 +72,7 @@ services:
 
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://traceforge-api.onrender.com/api/v1
+        value: https://traceforge-api-v10j.onrender.com/api/v1
 
     routes:
       - type: rewrite
