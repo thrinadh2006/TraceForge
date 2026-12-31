@@ -5,6 +5,8 @@ import {
   useState,
 } from "react";
 
+import posthog from "posthog-js";
+
 import {
   getToken,
   getCurrentUser,
@@ -16,6 +18,33 @@ import {
 
 
 const AuthContext = createContext(null);
+
+const POSTHOG_ENABLED = Boolean(
+  import.meta.env.VITE_POSTHOG_PROJECT_TOKEN &&
+  import.meta.env.VITE_POSTHOG_HOST
+);
+
+
+// POSTHOG USER IDENTIFICATION
+
+function identifyPostHogUser(user) {
+  if (!POSTHOG_ENABLED || !user?.id) {
+    return;
+  }
+
+  posthog.identify(String(user.id));
+}
+
+
+// POSTHOG IDENTITY RESET
+
+function resetPostHogUser() {
+  if (!POSTHOG_ENABLED) {
+    return;
+  }
+
+  posthog.reset();
+}
 
 
 export function AuthProvider({ children }) {
@@ -34,9 +63,7 @@ export function AuthProvider({ children }) {
       const token = getToken();
 
       if (!token) {
-
         setLoading(false);
-
         return;
       }
 
@@ -46,11 +73,15 @@ export function AuthProvider({ children }) {
 
         setUser(currentUser);
 
+        identifyPostHogUser(currentUser);
+
       } catch {
 
         logoutUser();
 
         setUser(null);
+
+        resetPostHogUser();
 
       } finally {
 
@@ -64,16 +95,30 @@ export function AuthProvider({ children }) {
   }, []);
 
 
+  // HANDLE UNAUTHORIZED REQUESTS
+
   useEffect(() => {
 
     function handleUnauthorized() {
+
       setUser(null);
+
+      resetPostHogUser();
+
     }
 
-    window.addEventListener("traceforge:unauthorized", handleUnauthorized);
+    window.addEventListener(
+      "traceforge:unauthorized",
+      handleUnauthorized
+    );
 
     return () => {
-      window.removeEventListener("traceforge:unauthorized", handleUnauthorized);
+
+      window.removeEventListener(
+        "traceforge:unauthorized",
+        handleUnauthorized
+      );
+
     };
 
   }, []);
@@ -89,6 +134,14 @@ export function AuthProvider({ children }) {
 
     setUser(currentUser);
 
+    identifyPostHogUser(currentUser);
+
+    if (POSTHOG_ENABLED) {
+
+      posthog.capture("user_logged_in");
+
+    }
+
     return currentUser;
   }
 
@@ -97,7 +150,17 @@ export function AuthProvider({ children }) {
 
   async function register(userData) {
 
-    return registerUser(userData);
+    const registeredUser = await registerUser(userData);
+
+    identifyPostHogUser(registeredUser);
+
+    if (POSTHOG_ENABLED) {
+
+      posthog.capture("user_signed_up");
+
+    }
+
+    return registeredUser;
   }
 
 
@@ -105,13 +168,26 @@ export function AuthProvider({ children }) {
 
   function logout() {
 
+    if (POSTHOG_ENABLED) {
+
+      posthog.capture("user_logged_out");
+
+    }
+
     if (getToken()) {
-      apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
+
+      apiRequest("/auth/logout", {
+        method: "POST",
+      }).catch(() => {});
+
     }
 
     logoutUser();
 
     setUser(null);
+
+    resetPostHogUser();
+
   }
 
 
@@ -162,4 +238,5 @@ export function useAuth() {
   }
 
   return context;
+
 }
