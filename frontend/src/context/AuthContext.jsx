@@ -32,7 +32,9 @@ function identifyPostHogUser(user) {
     return;
   }
 
-  posthog.identify(String(user.id));
+  posthog.identify(String(user.id), {
+  name: user.name,
+  email: user.email,});
 }
 
 
