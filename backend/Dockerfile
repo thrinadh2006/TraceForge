@@ -30,6 +30,6 @@ RUN mkdir -p /app/logs \
 
 USER 10001:10001
 
-EXPOSE 8000
+EXPOSE 10000
 
-CMD ["sh", "-c", "attempt=1; until alembic upgrade head; do if [ \"$attempt\" -ge 30 ]; then echo 'Database migration failed after 30 attempts.'; exit 1; fi; echo \"Database unavailable or migration failed. Retry $attempt/30 in 5 seconds...\"; attempt=$((attempt + 1)); sleep 5; done; exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "attempt=1; until alembic upgrade head; do if [ \"$attempt\" -ge 30 ]; then echo 'Database migration failed after 30 attempts.'; exit 1; fi; echo \"Database unavailable or migration failed. Retry $attempt/30 in 5 seconds...\"; attempt=$((attempt + 1)); sleep 5; done; exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-10000}\""]
