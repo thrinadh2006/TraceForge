@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -32,9 +33,30 @@ function identifyPostHogUser(user) {
     return;
   }
 
-  posthog.identify(String(user.id), {
-  name: user.name,
-  email: user.email,});
+  const displayName =
+    user.name ||
+    user.username ||
+    user.email ||
+    String(user.id);
+
+  const properties = {
+    $name: displayName,
+    name: displayName,
+  };
+
+  if (user.email) {
+    properties.$email = user.email;
+    properties.email = user.email;
+  }
+
+  if (user.username) {
+    properties.username = user.username;
+  }
+
+  posthog.identify(
+    String(user.id),
+    properties
+  );
 }
 
 
@@ -48,6 +70,8 @@ function resetPostHogUser() {
   posthog.reset();
 }
 
+
+// AUTH PROVIDER
 
 export function AuthProvider({ children }) {
 
@@ -154,7 +178,9 @@ export function AuthProvider({ children }) {
 
     const registeredUser = await registerUser(userData);
 
-    identifyPostHogUser(registeredUser);
+    if (registeredUser?.id) {
+      identifyPostHogUser(registeredUser);
+    }
 
     if (POSTHOG_ENABLED) {
 
